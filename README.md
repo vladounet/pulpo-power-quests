@@ -2,6 +2,8 @@
 
 **A playful, game-like manual for kids' electricity & magnetism kits.** Ages 8–10 · English · Français · Deutsch
 
+**Created and maintained by [wonderfull.ch](https://wonderfull.ch)**, makers of stories that make kids curious about the world. Free and open source.
+
 A storm has knocked out every light in **Voltopia**, an underwater city. Pulpo, a big yellow octopus, needs a *Spark Cadet* to bring the power back. Each mission is one web page. In each one, the child:
 
 1. hears a short story,
@@ -38,12 +40,13 @@ Then open <http://localhost:8000>. To host it, any static host works. `netlify.t
 
 | # | Mission | Big idea | Status |
 |---|---|---|---|
-| 0 | Unpack the Treasure Chest | Meet the kit, safety oath | planned |
-| 1 | The Hair-Raising Rod | Static electricity | planned |
+| 0 | **Unpack the Treasure Chest** | Meet the kit, safety oath | ✅ |
+| 1 | **The Hair-Raising Rod** | Static electricity: charges attract and repel | ✅ |
 | 2 | **First Light** | A circuit must be a closed loop; switches | ✅ |
 | 3 | **Pulpo's Secret Code** | Circuit symbols and diagrams | ✅ |
 | 4 | **Conductor Detective** | Conductors vs insulators | ✅ |
 | 5 | **Conga Line vs Octopus Arms** | Series vs parallel circuits | ✅ |
+| 🏆 | **Boss: The Lighthouse** | Zone 1 finale: everything at once, no step-by-step help | ✅ |
 | 6–19 | Staircase switch, LEDs, buzzer alarm, lemon battery, meters, dimmer, solar, magnets, compass, electromagnet, bell, motor, generator | | planned |
 
 The full plan is in [`docs/QUEST-PLAN.md`](docs/QUEST-PLAN.md): the kit inventory, the story, all 24 missions and the reasoning behind them.
@@ -64,6 +67,12 @@ tools/check-i18n.js      checks that every language has every string
 docs/                    the mission plan and screenshots
 ```
 
+## 💛 Who's behind this
+
+Pulpo's Power Quests is created, owned and maintained by **[wonderfull.ch](https://wonderfull.ch)**. Wonderfull makes stories that sneak science, history and big ideas into adventures kids actually want to read. We're the project's patron: we write the stories, design Pulpo, and keep the missions safe and accurate.
+
+We made it open source because every child with a kit in a cupboard deserves a great guide. Use it, translate it, improve it. Just keep the credit to *Pulpo's Power Quests by wonderfull.ch* (see [License](#-license)).
+
 ## 🤝 Contributing
 
 Contributions are very welcome, especially **new translations**, **new missions**, and **feedback from kids, parents and teachers** who've used it. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -77,7 +86,7 @@ The missions only ever use the kit's AA batteries. Pulpo teaches the safety oath
 - **Code** (HTML, CSS, JavaScript): [MIT](LICENSE)
 - **Content** (stories, mission texts, translations, Pulpo and other artwork): [CC BY 4.0](LICENSE-CONTENT.md)
 
-You're free to use, adapt and share both, including in classrooms and commercial projects, as long as you credit **Pulpo's Power Quests**.
+You're free to use, adapt and share both, including in classrooms and commercial projects, as long as you credit **Pulpo's Power Quests by [wonderfull.ch](https://wonderfull.ch)**. "Pulpo's Power Quests", Pulpo and wonderfull.ch are names of wonderfull.ch. If you publish a modified version, please give it a name that makes clear it isn't the official one.
 
 ---
 

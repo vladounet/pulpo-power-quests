@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boss: The Lighthouse · Zone 1</title>
+<link rel="stylesheet" href="../assets/quest.css">
+<style>
+  .boss-label { background: var(--coral); color: #fff; }
+  .lh svg { width: 100%; height: auto; display: block; }
+  .lh .lamp { fill: #3b4758; transition: fill .6s; }
+  .lh.lit .lamp { fill: #ffe46b; filter: drop-shadow(0 0 12px #ffe46b); }
+  .lh .beam { opacity: 0; transition: opacity 1s; }
+  .lh.lit .beam { opacity: 1; animation: sweep 4s ease-in-out infinite; transform-origin: 200px 92px; }
+  @keyframes sweep { 50% { transform: rotate(8deg); } }
+  .lh .wave { animation: crash 3s ease-in-out infinite; }
+  .lh.lit .wave { animation: none; opacity: .4; }
+  @keyframes crash { 50% { transform: translate(14px, -10px); } }
+
+  .goals { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .goals li { display: flex; gap: 12px; align-items: flex-start; background: #f3f9fd; border-radius: 16px; padding: 12px 14px; font-size: 18px; font-weight: 700; border: 3px solid transparent; transition: .3s; }
+  .goals li .ic { font-size: 26px; line-height: 1; }
+  .goals li .chk { margin-left: auto; font-size: 22px; flex: none; }
+  .goals li.ok { border-color: var(--kelp); background: #ecfbf2; }
+  .goals li small { display: block; font-size: 14px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+  .stars-note { margin-top: 12px; font-weight: 800; color: #6b4300; background: #fff4d1; border-radius: 12px; padding: 10px 14px; }
+
+  .boss-grid { display: grid; grid-template-columns: 1fr 300px; gap: 14px; align-items: start; }
+  .boss-grid .panel h3 { margin: 0 0 8px; font-size: 20px; }
+  .boss-grid .goals li { font-size: 15px; padding: 8px 10px; }
+  .boss-grid .goals li .ic { font-size: 20px; }
+  .trayb { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center; }
+  .trayb strong { color: #bfe3f7; margin-right: 4px; }
+  .obj-btn { display: flex; align-items: center; gap: 6px; font: 800 15px var(--font-head); color: var(--text); background: #fff; border: 3px solid #d5e6f2; border-radius: 14px; padding: 4px 10px; cursor: pointer; }
+  .obj-btn .e { font-size: 24px; }
+  .obj-btn.on { border-color: var(--pulpo); background: #fff7d6; }
+  .starbar { font-size: 26px; letter-spacing: 2px; }
+  @media (max-width: 860px) { .boss-grid { grid-template-columns: 1fr; } }
+  .score { font: 800 26px var(--font-head); margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../index.html" data-i18n="nav.map" data-i18n-aria="nav.mapAria"></a>
+  <div class="title" id="top-title"></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div id="lang"></div>
+  <button class="icon-btn" id="sound" type="button"></button>
+</header>
+
+<main>
+  <section class="scene" id="s-hook">
+    <span class="scene-label boss-label" data-i18n="b1.label"></span>
+    <div class="hero">
+      <div>
+        <h1 data-i18n="missions.b1.title"></h1>
+        <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+      </div>
+      <div class="scene-art lh" id="hook-art"></div>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.ready"></button></div>
+  </section>
+
+  <section class="scene" id="s-brief">
+    <span class="scene-label" data-i18n="b1.brief.label"></span>
+    <h2 data-i18n="b1.brief.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="panel">
+      <ul class="goals" id="brief-goals"></ul>
+      <div class="stars-note" data-i18n="b1.brief.stars"></div>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.letsBuild"></button></div>
+  </section>
+
+  <section class="scene" id="s-play">
+    <span class="scene-label boss-label" data-i18n="b1.play.label"></span>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="boss-grid">
+      <div>
+        <div class="trayb" id="tray"><strong data-i18n="b1.play.tray"></strong></div>
+        <div class="sim"><svg id="sim"></svg></div>
+        <p class="sim-help" id="sim-help"></p>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="b1.play.goalsTitle"></h3>
+        <div class="starbar" id="starbar"></div>
+        <ul class="goals" id="live-goals"></ul>
+        <div class="sim-tools">
+          <button class="btn small" id="hint" type="button" data-i18n="b1.play.hint"></button>
+          <button class="btn small ghost" id="reset" type="button" data-i18n="btn.reset" style="color:var(--text);background:#eef5fb"></button>
+        </div>
+      </div>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.realKit"></button></div>
+  </section>
+
+  <section class="scene" id="s-build">
+    <span class="scene-label" data-i18n="label.build"></span>
+    <h2 data-i18n="build.title"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="panel"><ul class="checklist" id="checklist"></ul>
+      <details class="trouble"><summary data-i18n="build.trouble"></summary><ul id="trouble"></ul></details></div>
+    <div class="continue-row"><button class="skip" type="button" id="build-skip" data-i18n="btn.skipKit"></button><button class="btn" data-next disabled data-i18n="btn.drawTime"></button></div>
+  </section>
+
+  <section class="scene" id="s-draw">
+    <span class="scene-label" data-i18n="label.draw"></span>
+    <h2 data-i18n="b1.draw.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div id="pad"></div>
+    <div class="continue-row"><button class="skip" type="button" id="draw-skip" data-i18n="btn.skipDraw"></button><button class="btn" data-next disabled data-i18n="btn.finish"></button></div>
+  </section>
+
+  <section class="scene" id="s-badge">
+    <div class="badge-wrap">
+      <span class="scene-label" data-i18n="label.complete"></span>
+      <h1 data-i18n="b1.badge.h1"></h1>
+      <div id="badge"></div>
+      <div class="score" id="score"></div>
+      <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+      <div class="badge-row">
+        <a class="btn" href="../index.html" data-i18n="btn.backMap"></a>
+        <button class="btn ghost" type="button" onclick="location.reload()" data-i18n="btn.again"></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/quest.js"></script>
+<script src="../assets/art.js"></script>
+<script src="../assets/circuit.js"></script>
+<script src="../assets/drawpad.js"></script>
+<script>
+Quest.ready(["common", "b1"], { title: "b1.pageTitle" }).then(() => {
+  "use strict";
+  const { t, Pulpo, Sfx, Progress, Flow, confetti, badgeSVG } = Quest;
+  const LIT = CircuitBoard.LIT;
+  const guides = Quest.guidesFor();
+  document.getElementById("top-title").textContent = `${t("map.boss")} · ${t("missions.b1.title")}`;
+
+  /* ---------- ART ---------- */
+  let artId = 0;
+  const lhSVG = () => {
+    const id = "b1lh" + (++artId);
+    return `<svg viewBox="0 0 400 300" role="img">
+      <defs><radialGradient id="${id}"><stop offset="0" stop-color="#fff3a0" stop-opacity=".9"/><stop offset="1" stop-color="#fff3a0" stop-opacity="0"/></radialGradient></defs>
+      <rect width="400" height="300" rx="18" fill="#0b2c47"/>
+      <g class="beam"><path d="M200 92 L420 30 L420 160Z" fill="url(#${id})"/><path d="M200 92 L-20 30 L-20 160Z" fill="url(#${id})" opacity=".6"/></g>
+      <path d="M130 262 Q160 200 200 210 Q250 200 270 262Z" fill="#5b6470"/>
+      <path d="M180 215 L188 110 H212 L220 215Z" fill="#f2f2f2"/>
+      <path d="M183 180 H217 L215 160 H185Z M186 140 H214 L213 122 H187Z" fill="#e3463b"/>
+      <rect x="184" y="98" width="32" height="12" fill="#2d3540"/>
+      <rect class="lamp" x="189" y="80" width="10" height="18" rx="3"/><rect class="lamp" x="201" y="80" width="10" height="18" rx="3"/>
+      <path d="M184 80 L200 66 L216 80Z" fill="#e3463b"/>
+      <path class="wave" d="M0 250 Q40 200 90 230 Q120 180 160 240 L160 300 H0Z" fill="#3f7fd9" opacity=".85"/>
+      <path d="M0 262 Q100 240 200 258 T400 252 V300 H0Z" fill="#c9a86a"/>
+    </svg>`;
+  };
+  document.getElementById("hook-art").innerHTML = lhSVG();
+  const enterHook = () => guides["s-hook"].say(t("b1.hook")).then(() => flow.unlock("s-hook"));
+
+  /* ---------- BRIEF ---------- */
+  const GOALS = t("b1.brief.goals");
+  document.getElementById("brief-goals").innerHTML = GOALS.map(g => `<li><span class="ic">${g.icon}</span><span>${g.t}<small>${g.hint}</small></span></li>`).join("");
+  const enterBrief = () => guides["s-brief"].say(t("b1.brief.intro")).then(() => flow.unlock("s-brief"));
+
+  /* ---------- BOSS BOARD ---------- */
+  const OBJ = [{ k: "coin", icon: "🪙", r: 0.05 }, { k: "key", icon: "🔑", r: 0.05 }, { k: "graphite", icon: "✏️", r: 2 }, { k: "duck", icon: "🦆", r: Infinity }, { k: "sock", icon: "🧦", r: Infinity }];
+  const tray = document.getElementById("tray");
+  tray.insertAdjacentHTML("beforeend", OBJ.map(o => `<button class="obj-btn" type="button" data-k="${o.k}"><span class="e">${o.icon}</span>${t("b1.play.objects." + o.k)}</button>`).join(""));
+  document.getElementById("sim-help").textContent = `${t("sim.help")} ${t("sim.helpSwitch")} ${t("sim.helpBulb")}`;
+  const g = guides["s-play"];
+  let hintsUsed = 0, won = false, lastMsg = "";
+  const say = (k, line) => { if (k === lastMsg) return; lastMsg = k; g.say(line); };
+  const stars = () => "⭐".repeat(Math.max(1, 3 - hintsUsed));
+  const paintStars = () => document.getElementById("starbar").textContent = stars();
+
+  const board = new CircuitBoard(document.getElementById("sim"), {
+    height: 480,
+    parts: [
+      { id: "B", type: "battery", x: 30, y: 350, cells: 2 },
+      { id: "G", type: "clips", x: 30, y: 130 },
+      { id: "S", type: "switch", x: 290, y: 40 },
+      { id: "L1", type: "bulb", x: 330, y: 300, removable: true },
+      { id: "L2", type: "bulb", x: 580, y: 300, removable: true }
+    ],
+    onChange(s, reason) { evaluate(s, reason); }
+  });
+
+  function goals() {
+    const o = board.objects.G;
+    const full = board.solve({ switches: { S: true }, loose: { L1: false, L2: false } });
+    const g1 = !!o && isFinite(o.r) && full.clips.G > 0.01;
+    const g2 = !full.short && full.bulbs.L1 > 0.6 && full.bulbs.L2 > 0.6;
+    const a = board.solve({ switches: { S: true }, loose: { L1: true, L2: false } });
+    const b = board.solve({ switches: { S: true }, loose: { L1: false, L2: true } });
+    const g3 = !full.short && a.bulbs.L2 > LIT && b.bulbs.L1 > LIT;
+    const off = board.solve({ switches: { S: false }, loose: { L1: false, L2: false } });
+    const g4 = full.maxB > LIT && off.maxB < LIT && !off.short;
+    const g5 = !board.state.short && !full.short;
+    return { list: [g1, g2, g3, g4, g5], full };
+  }
+  function evaluate(s, reason) {
+    const { list, full } = goals();
+    document.getElementById("live-goals").innerHTML = GOALS.map((gl, i) => `<li class="${list[i] ? "ok" : ""}"><span class="ic">${gl.icon}</span><span>${gl.t}</span><span class="chk">${list[i] ? "✅" : "⬜"}</span></li>`).join("");
+    if (reason === "load" || won) return;
+    if (s.short) { Pulpo.ink(g.pulpoEl); say("short", t("sim.short")); return; }
+    if (list.every(Boolean) && !(s.bulbs.L1 > 0.6 && s.bulbs.L2 > 0.6)) { say("closeit", t("sim.closeit")); return; }
+    if (list.every(Boolean)) {
+      won = true; Sfx.win(); Pulpo.jump(g.pulpoEl); confetti();
+      g.say([...t("b1.play.win"), { t: t("b1.play.test"), mood: "happy" }]);
+      flow.unlock("s-play"); return;
+    }
+    const o = board.objects.G;
+    if (o && !isFinite(o.r) && reason === "object") say("blocked", t("b1.play.blocked"));
+    else if (o && o.r > 1 && full.maxB > LIT && full.maxB < 0.3) say("weak", t("b1.play.weak"));
+  }
+  tray.addEventListener("click", e => {
+    const b = e.target.closest(".obj-btn"); if (!b) return;
+    tray.querySelectorAll(".obj-btn").forEach(x => x.classList.toggle("on", x === b));
+    lastMsg = ""; Sfx.snap(); board.setObject("G", OBJ.find(o => o.k === b.dataset.k));
+  });
+  document.getElementById("hint").onclick = () => {
+    const h = t("b1.play.hints");
+    if (hintsUsed < h.length) { g.say(h[hintsUsed]); hintsUsed++; paintStars(); Sfx.pop(); lastMsg = "hint"; }
+    else g.say(h[h.length - 1]);
+  };
+  document.getElementById("reset").onclick = () => {
+    Sfx.click(); won = false; lastMsg = "";
+    tray.querySelectorAll(".obj-btn").forEach(x => x.classList.remove("on"));
+    board.load({ switches: { S: false } });
+  };
+  board.load({ switches: { S: false } });
+  paintStars();
+  const enterPlay = () => g.say(t("b1.play.intro"));
+
+  /* ---------- BUILD ---------- */
+  document.getElementById("trouble").innerHTML = t("build.troubleList").map(x => `<li>${x}</li>`).join("");
+  Quest.checklist(document.getElementById("checklist"), t("b1.build.steps"), () => {
+    flow.unlock("s-build"); Sfx.ding(); Pulpo.jump(guides["s-build"].pulpoEl); guides["s-build"].say(t("b1.build.done"));
+  });
+  document.getElementById("build-skip").onclick = () => { flow.unlock("s-build"); flow.next(); };
+  const enterBuild = () => guides["s-build"].say([t("b1.build.intro"), t("build.safety")]);
+
+  /* ---------- DRAW ---------- */
+  new DrawPad(document.getElementById("pad"), {
+    stamps: ["sym.battery", "sym.lamp", "sym.switchOpen", "sym.wire", "pic.arrow"],
+    checklist: t("b1.draw.check"), file: t("b1.draw.file"),
+    caption: t("draw.caption", { mission: `${t("map.boss")} · ${t("missions.b1.title")}` }),
+    onProgress(n) { if (n === 8) { flow.unlock("s-draw"); guides["s-draw"].say(t("b1.draw.nice")); } }
+  });
+  document.getElementById("draw-skip").onclick = () => { flow.unlock("s-draw"); flow.next(); };
+  const enterDraw = () => guides["s-draw"].say(t("b1.draw.intro"));
+
+  /* ---------- BADGE ---------- */
+  function enterBadge() {
+    Progress.complete("b1");
+    const inner = `<path d="M84 150 L92 92 L106 120 L120 84 L134 120 L148 92 L156 150Z" fill="#ffe46b" stroke="#fff6b0" stroke-width="3"/>
+      <circle cx="120" cy="84" r="6" fill="#ff7a59"/><circle cx="92" cy="92" r="5" fill="#7cc8ff"/><circle cx="148" cy="92" r="5" fill="#7cc8ff"/>`;
+    document.getElementById("badge").innerHTML = badgeSVG(inner, t("b1.badge.name"), "#ff7a59") +
+      `<div class="lh lit" style="max-width:420px;margin:18px auto 0">${lhSVG()}</div>`;
+    document.getElementById("score").textContent = t("b1.badge.stars", { stars: stars() });
+    Sfx.win(); confetti();
+    guides["s-badge"].say(t("b1.badge.lines"));
+  }
+
+  const flow = new Flow(document.querySelectorAll(".scene"), document.getElementById("dots"), {
+    "s-hook": enterHook, "s-brief": enterBrief, "s-play": enterPlay,
+    "s-build": enterBuild, "s-draw": enterDraw, "s-badge": enterBadge
+  });
+  flow.go(0);
+});
+</script>
+</body>
+</html>

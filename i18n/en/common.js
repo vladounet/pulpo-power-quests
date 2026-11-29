@@ -2,6 +2,7 @@
    To translate: copy this file to i18n/<lang>/common.js and translate the values (keep the keys and {placeholders}). */
 Quest.i18n.add("en", {
   game: { title: "Pulpo's Power Quests", cadet: "Cadet" },
+  credit: { line: "🐙 Pulpo's Power Quests is created by {creator}: stories that make kids curious about the world. Free and open source on {github}." },
   nav: { map: "◂ Map", mapAria: "Back to the Voltopia map" },
   sound: { on: "Sound on", off: "Sound off" },
 

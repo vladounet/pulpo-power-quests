@@ -13,6 +13,9 @@
     "pic.bulbOff": `<circle cx="70" cy="45" r="30" fill="#e9eff4" stroke="#b7c2cc" stroke-width="3"/><path d="M60 58 q5 -20 10 -6 q5 -20 10 6" fill="none" stroke="#7a6a50" stroke-width="2.5"/><rect x="56" y="74" width="28" height="20" rx="3" fill="#9aa3ad"/>`,
     "pic.switch": `<rect x="10" y="70" width="120" height="22" rx="6" fill="#8fdc6a"/><circle cx="30" cy="70" r="8" fill="#e23b3b"/><circle cx="110" cy="70" r="8" fill="#23262b"/><path d="M30 64 L95 26" stroke="#9aa3ad" stroke-width="7" stroke-linecap="round"/><circle cx="97" cy="25" r="8" fill="#e23b3b"/>`,
     "pic.switchClosed": `<rect x="10" y="70" width="120" height="22" rx="6" fill="#8fdc6a"/><circle cx="30" cy="70" r="8" fill="#e23b3b"/><circle cx="110" cy="70" r="8" fill="#23262b"/><rect x="96" y="52" width="12" height="16" rx="2" fill="#c3cbd3"/><path d="M30 62 L112 60" stroke="#9aa3ad" stroke-width="7" stroke-linecap="round"/><circle cx="118" cy="59" r="8" fill="#e23b3b"/>`,
+    "pic.plus": `<circle cx="70" cy="55" r="34" fill="#e23b3b"/><path d="M50 55 H90 M70 35 V75" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`,
+    "pic.minus": `<circle cx="70" cy="55" r="34" fill="#3f7fd9"/><path d="M50 55 H90" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`,
+    "pic.rod": `<rect x="8" y="44" width="124" height="22" rx="11" fill="#23262b" transform="rotate(-20 70 55)"/>`,
     "pic.arrow": `<path d="M20 55 H100" stroke="#e23b3b" stroke-width="9" stroke-linecap="round"/><path d="M122 55 L94 36 V74Z" fill="#e23b3b"/>`,
 
     /* --- circuit symbols (the "secret code") --- */

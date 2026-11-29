@@ -160,7 +160,7 @@ Left out on purpose: Joule's law heating (hot wire, not a good fit for this age)
 
 ## 6. Status & structure
 
-**Built (EN / FR / DE):** the Voltopia map, plus Missions 2 (First Light), 3 (Secret Code), 4 (Conductor Detective) and 5 (Conga Line vs Octopus Arms).
+**Built (EN / FR / DE, native translations):** the Voltopia map, all of Zone 1: Missions 0–5 and the boss quest "The Lighthouse".
 
 ```
 index.html                 Voltopia map (add new mission pages to PAGES)

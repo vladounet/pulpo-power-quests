@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Hair-Raising Rod · Mission 1</title>
+<link rel="stylesheet" href="../assets/quest.css">
+<style>
+  .station svg { width: 100%; height: auto; display: block; }
+  .station .win { fill: #1b2b3d; transition: fill .8s; }
+  .station.lit .win { fill: #ffe46b; filter: drop-shadow(0 0 8px #ffe46b); }
+  .station .bolt { animation: flash 2.6s infinite; }
+  .station.lit .bolt { display: none; }
+  @keyframes flash { 0%, 80%, 100% { opacity: 0; } 82%, 88% { opacity: 1; } 85% { opacity: .2; } }
+  .station.lit .cups { animation: spin 1.5s linear infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .viz { max-width: 640px; margin: 0 auto; }
+  .viz svg { width: 100%; height: auto; display: block; }
+  .chg { transition: transform .7s cubic-bezier(.3,1.3,.5,1); }
+  .rodg.rubbing { animation: rubX .25s ease-in-out 2; }
+  @keyframes rubX { 25% { transform: translateX(-18px); } 75% { transform: translateX(18px); } }
+  .rub-row { display: flex; gap: 14px; align-items: center; justify-content: center; margin-top: 12px; }
+  .rub-row .count { font: 800 18px var(--font-head); color: var(--muted); }
+
+  .swing { transition: transform .9s cubic-bezier(.3,1.5,.5,1); transform-box: view-box; }
+  .rule-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+  .round { text-align: center; font: 800 15px var(--font-head); color: var(--muted); }
+
+  .lab-wrap { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .lab-wrap canvas { width: 100%; height: auto; display: block; touch-action: none; cursor: grab; }
+  .lab-wrap canvas:active { cursor: grabbing; }
+  .lab-hud { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 10px; font: 800 18px var(--font-head); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../index.html" data-i18n="nav.map" data-i18n-aria="nav.mapAria"></a>
+  <div class="title" id="top-title"></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div id="lang"></div>
+  <button class="icon-btn" id="sound" type="button"></button>
+</header>
+
+<main>
+  <section class="scene" id="s-hook">
+    <span class="scene-label" id="mission-label"></span>
+    <div class="hero">
+      <div>
+        <h1 data-i18n="missions.m01.title"></h1>
+        <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+      </div>
+      <div class="scene-art station" id="hook-art"></div>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.ready"></button></div>
+  </section>
+
+  <section class="scene" id="s-charges">
+    <span class="scene-label" data-i18n="m01.charges.label"></span>
+    <h2 data-i18n="m01.charges.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="panel viz" id="charges-art"></div>
+    <div class="rub-row"><button class="btn" id="rub" type="button" data-i18n="m01.charges.rub"></button><span class="count hint" id="rub-count"></span></div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.gotIt"></button></div>
+  </section>
+
+  <section class="scene" id="s-rules">
+    <span class="scene-label" data-i18n="m01.rules.label"></span>
+    <h2 data-i18n="m01.rules.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="panel viz">
+      <div class="round" id="round"></div>
+      <div id="balls"></div>
+      <div class="rule-btns">
+        <button class="btn" type="button" data-ans="attract" data-i18n="m01.rules.attract"></button>
+        <button class="btn" type="button" data-ans="repel" data-i18n="m01.rules.repel"></button>
+      </div>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.letsBuild"></button></div>
+  </section>
+
+  <section class="scene" id="s-lab">
+    <span class="scene-label" data-i18n="m01.lab.label"></span>
+    <h2 data-i18n="m01.lab.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="lab-wrap"><canvas id="lab" width="900" height="520"></canvas></div>
+    <div class="lab-hud"><span id="picked"></span><span class="hint" data-i18n="m01.lab.tip"></span></div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.realKit"></button></div>
+  </section>
+
+  <section class="scene" id="s-build">
+    <span class="scene-label" data-i18n="label.build"></span>
+    <h2 data-i18n="build.title"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="panel"><ul class="checklist" id="checklist"></ul></div>
+    <div class="continue-row"><button class="skip" type="button" id="build-skip" data-i18n="btn.skipKit"></button><button class="btn" data-next disabled data-i18n="btn.itWorks"></button></div>
+  </section>
+
+  <section class="scene" id="s-mystery">
+    <span class="scene-label" data-i18n="label.mystery"></span>
+    <h2 data-i18n="m01.mystery.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="panel">
+      <p class="lead" data-i18n="m01.mystery.q"></p>
+      <div class="opts"></div>
+      <div class="reveal test-step">
+        <p class="lead" data-i18n="m01.mystery.test"></p>
+        <button class="btn small show-me" type="button" data-i18n="btn.showMe"></button>
+      </div>
+      <div class="reveal answer">
+        <p class="lead" data-i18n="m01.mystery.answer"></p>
+        <div class="fact" data-i18n="m01.mystery.fact"></div>
+        <div class="star-moment"><span class="s">★</span><span data-i18n="m01.mystery.star"></span></div>
+      </div>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.drawTime"></button></div>
+  </section>
+
+  <section class="scene" id="s-draw">
+    <span class="scene-label" data-i18n="label.draw"></span>
+    <h2 data-i18n="m01.draw.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div id="pad"></div>
+    <div class="continue-row"><button class="skip" type="button" id="draw-skip" data-i18n="btn.skipDraw"></button><button class="btn" data-next disabled data-i18n="btn.finish"></button></div>
+  </section>
+
+  <section class="scene" id="s-badge">
+    <div class="badge-wrap">
+      <span class="scene-label" data-i18n="label.complete"></span>
+      <h1 data-i18n="m01.badge.h1"></h1>
+      <div id="badge"></div>
+      <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+      <div class="badge-row">
+        <a class="btn" href="../index.html" data-i18n="btn.backMap"></a>
+        <button class="btn ghost" type="button" onclick="location.reload()" data-i18n="btn.again"></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/quest.js"></script>
+<script src="../assets/art.js"></script>
+<script src="../assets/drawpad.js"></script>
+<script>
+Quest.ready(["common", "m01"], { title: "m01.pageTitle" }).then(() => {
+  "use strict";
+  const { t, Pulpo, Sfx, Progress, Flow, confetti, badgeSVG } = Quest;
+  const guides = Quest.guidesFor();
+  document.getElementById("top-title").textContent = `${t("label.mission", { n: 1 })} · ${t("missions.m01.title")}`;
+  document.getElementById("mission-label").textContent = t("label.mission", { n: 1 });
+  const sign = (s, x, y, cls = "") => `<g class="chg ${cls}"><circle cx="${x}" cy="${y}" r="11" fill="${s === "+" ? "#e23b3b" : "#3f7fd9"}"/>
+      <path d="${s === "+" ? `M${x - 6} ${y} H${x + 6} M${x} ${y - 6} V${y + 6}` : `M${x - 6} ${y} H${x + 6}`}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>`;
+
+  /* ---------- ART ---------- */
+  const stationSVG = () => `<svg viewBox="0 0 400 300" role="img">
+      <rect width="400" height="300" rx="18" fill="#0b2c47"/>
+      <path class="bolt" d="M300 10 L270 80 H295 L262 150 L330 60 H302 L325 10Z" fill="#fff6b0"/>
+      <path d="M0 250 Q90 230 180 246 T400 240 V300 H0Z" fill="#c9a86a"/>
+      <path d="M150 250 L170 110 H230 L250 250Z" fill="#dfe7ee"/>
+      <rect x="160" y="90" width="80" height="24" rx="4" fill="#5b6470"/>
+      <rect x="182" y="140" width="36" height="26" rx="4" class="win"/><rect x="180" y="190" width="40" height="30" rx="4" class="win"/>
+      <line x1="200" y1="90" x2="200" y2="50" stroke="#9aa3ad" stroke-width="4"/>
+      <g class="cups"><line x1="178" y1="50" x2="222" y2="50" stroke="#9aa3ad" stroke-width="3"/><line x1="200" y1="28" x2="200" y2="72" stroke="#9aa3ad" stroke-width="3"/>
+        <circle cx="178" cy="50" r="6" fill="#ff7a59"/><circle cx="222" cy="50" r="6" fill="#ff7a59"/><circle cx="200" cy="28" r="6" fill="#ff7a59"/><circle cx="200" cy="72" r="6" fill="#ff7a59"/></g>
+      <path d="M40 300 Q30 250 45 210 Q55 250 50 300Z M350 300 Q360 245 342 210 Q334 255 340 300Z" fill="#2f8f5b"/>
+    </svg>`;
+  document.getElementById("hook-art").innerHTML = stationSVG();
+  const enterHook = () => guides["s-hook"].say(t("m01.hook")).then(() => flow.unlock("s-hook"));
+
+  /* ---------- CHARGES: rub to move electrons ---------- */
+  const rodX = i => 175 + i * 50;
+  let html = `<svg viewBox="0 0 600 300" role="img" font-family="Baloo 2, sans-serif" font-weight="800">
+    <g class="rodg" id="rodg"><rect x="140" y="38" width="320" height="44" rx="22" fill="#2d3540"/>`;
+  for (let i = 0; i < 6; i++) html += sign("+", rodX(i), 60) + sign("−", rodX(i) + 20, 60);
+  html += `<text x="300" y="28" text-anchor="middle" fill="#5b6b7c" font-size="16">${t("m01.charges.rod")}</text></g>
+    <g>${Array.from({ length: 9 }, (_, i) => `<circle cx="${165 + i * 34}" cy="${222 + (i % 2) * 10}" r="34" fill="#f3e6c8"/>`).join("")}
+      <text x="300" y="295" text-anchor="middle" fill="#5b6b7c" font-size="16">${t("m01.charges.wool")}</text>`;
+  for (let i = 0; i < 6; i++) html += sign("+", 190 + i * 44, 210);
+  for (let i = 0; i < 6; i++) html += sign("−", 200 + i * 44, 244, "mover");
+  html += `</g></svg>`;
+  document.getElementById("charges-art").innerHTML = html;
+  const movers = [...document.querySelectorAll("#charges-art .mover")];
+  let rubs = 0;
+  const RUBS_NEEDED = 6;
+  document.getElementById("rub-count").textContent = t("m01.charges.rubs", { n: 0 });
+  document.getElementById("rub").onclick = () => {
+    const rod = document.getElementById("rodg");
+    rod.classList.remove("rubbing"); void rod.getBoundingClientRect(); rod.classList.add("rubbing");
+    Sfx.snap();
+    if (rubs < RUBS_NEEDED) {
+      const m = movers[rubs], fromX = 200 + rubs * 44, fromY = 244, toX = rodX(rubs) + 10, toY = 96;
+      m.setAttribute("transform", `translate(${toX - fromX} ${toY - fromY})`);
+    }
+    rubs++;
+    document.getElementById("rub-count").textContent = t("m01.charges.rubs", { n: rubs });
+    if (rubs === RUBS_NEEDED) { Sfx.ding(); flow.unlock("s-charges"); setTimeout(() => guides["s-charges"].say(t("m01.charges.done")), 600); }
+  };
+  const enterCharges = () => guides["s-charges"].say(t("m01.charges.intro"));
+
+  /* ---------- RULES: attract or repel ---------- */
+  const ROUNDS = [[["−", "+"], "attract"], [["−", "−"], "repel"], [["+", "+"], "repel"]];
+  let round = 0, rulesDone = false;
+  function showRound() {
+    const [[a, b]] = ROUNDS[round];
+    document.getElementById("round").textContent = t("m01.rules.round", { n: round + 1, m: ROUNDS.length });
+    document.getElementById("balls").innerHTML = `<svg viewBox="0 0 600 300" role="img">
+      <line x1="120" y1="18" x2="480" y2="18" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/>
+      <g class="swing" id="ballA" style="transform-origin:250px 18px"><line x1="250" y1="18" x2="250" y2="210" stroke="#5b6b7c" stroke-width="3"/><circle cx="250" cy="236" r="30" fill="#e9eff4" stroke="#b7c2cc" stroke-width="3"/>${sign(a, 250, 236)}</g>
+      <g class="swing" id="ballB" style="transform-origin:350px 18px"><line x1="350" y1="18" x2="350" y2="210" stroke="#5b6b7c" stroke-width="3"/><circle cx="350" cy="236" r="30" fill="#e9eff4" stroke="#b7c2cc" stroke-width="3"/>${sign(b, 350, 236)}</g>
+    </svg>`;
+  }
+  document.querySelector("#s-rules .rule-btns").addEventListener("click", e => {
+    const b = e.target.closest("[data-ans]"); if (!b || rulesDone || b.disabled) return;
+    const [, ans] = ROUNDS[round];
+    if (b.dataset.ans !== ans) { Sfx.wrong(); guides["s-rules"].say(t("m01.rules.wrong")); return; }
+    const ang = ans === "attract" ? 7 : -16;
+    document.getElementById("ballA").style.transform = `rotate(${-ang}deg)`;
+    document.getElementById("ballB").style.transform = `rotate(${ang}deg)`;
+    Sfx.ding();
+    const fb = t("m01.rules.feedback")[round];
+    round++;
+    document.querySelectorAll("#s-rules [data-ans]").forEach(x => x.disabled = true);
+    if (round === ROUNDS.length) {
+      rulesDone = true; flow.unlock("s-rules");
+      guides["s-rules"].say([{ t: fb, mood: "wow" }, ...t("m01.rules.done")]);
+    } else {
+      guides["s-rules"].say({ t: fb, mood: "wow" });
+      setTimeout(() => { showRound(); document.querySelectorAll("#s-rules [data-ans]").forEach(x => x.disabled = false); }, 2200);
+    }
+  });
+  showRound();
+  const enterRules = () => guides["s-rules"].say(t("m01.rules.intro"));
+
+  /* ---------- LAB: drag the rod, rub on wool, pick up paper ---------- */
+  const cv = document.getElementById("lab"), g = cv.getContext("2d");
+  const W = cv.width, H = cv.height, TABLE = 488, HALF = 120, GOAL = 10;
+  const WOOL = { x: 40, y: 360, w: 280, h: 120 };
+  const rod = { x: 470, y: 130 };
+  let charge = 0, dragging = false, last = null, picked = 0, saidFirst = false, labDone = false, lastWeak = 0;
+  const bits = Array.from({ length: 22 }, () => ({
+    x: 560 + Math.random() * 300, y: TABLE - 3, vx: 0, vy: 0, r: Math.random() * Math.PI,
+    w: 10 + Math.random() * 8, h: 7 + Math.random() * 5, c: ["#ffffff", "#ffe9a8", "#cfe8ff", "#ffd1dc"][(Math.random() * 4) | 0], stuck: null
+  }));
+  const pickedEl = document.getElementById("picked");
+  const paintPicked = () => pickedEl.textContent = t("m01.lab.picked", { n: Math.min(picked, GOAL), m: GOAL });
+  paintPicked();
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); dragging = true; cv.setPointerCapture(e.pointerId); last = pos(e); rod.x = last.x; rod.y = last.y; });
+  cv.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const p = pos(e);
+    const overWool = rod.y > WOOL.y - 20 && rod.y < WOOL.y + WOOL.h && rod.x - HALF < WOOL.x + WOOL.w && rod.x + HALF > WOOL.x;
+    if (overWool) { const was = charge; charge = Math.min(1, charge + Math.abs(p.x - last.x) * 0.0028 + Math.abs(p.y - last.y) * 0.001); if ((was * 10 | 0) !== (charge * 10 | 0)) Sfx.click(); }
+    rod.x = Math.max(HALF, Math.min(W - HALF, p.x)); rod.y = Math.max(30, Math.min(TABLE - 14, p.y)); last = p;
+  });
+  ["pointerup", "pointercancel"].forEach(ev => cv.addEventListener(ev, () => dragging = false));
+
+  function nearest(b) { const cx = Math.max(rod.x - HALF, Math.min(rod.x + HALF, b.x)); return { cx, cy: rod.y + 11 }; }
+  function step() {
+    charge *= 0.9993;
+    bits.forEach(b => {
+      if (b.stuck !== null) { b.x = rod.x + b.stuck; b.y = rod.y + 16; return; }
+      const { cx, cy } = nearest(b);
+      const dx = cx - b.x, dy = cy - b.y, d = Math.hypot(dx, dy) || 1;
+      const reach = 40 + 230 * charge;
+      if (charge > 0.08 && d < reach) {
+        const f = 1.6 * charge * (1 - d / reach) + 0.25;
+        b.vx += dx / d * f; b.vy += dy / d * f;
+      } else if (charge <= 0.08 && d < 120 && !labDone && performance.now() - lastWeak > 6000) {
+        lastWeak = performance.now(); guides["s-lab"].say(t("m01.lab.weak"));
+      }
+      b.vy += 0.45; b.vx *= 0.9; b.vy *= 0.94; b.x += b.vx; b.y += b.vy; b.r += b.vx * 0.05;
+      if (b.y > TABLE - 3) { b.y = TABLE - 3; b.vy = 0; b.vx *= 0.6; }
+      if (d < 18 && charge > 0.08) {
+        b.stuck = Math.max(-HALF + 6, Math.min(HALF - 6, b.x - rod.x)); charge = Math.max(0.1, charge - 0.025);
+        picked++; paintPicked(); Sfx.pop();
+        if (!saidFirst) { saidFirst = true; guides["s-lab"].say(t("m01.lab.first")); }
+        if (picked >= GOAL && !labDone) { labDone = true; flow.unlock("s-lab"); Pulpo.jump(guides["s-lab"].pulpoEl); Sfx.win(); guides["s-lab"].say(t("m01.lab.done")); }
+      }
+    });
+  }
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = "#eef6fc"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#c9a86a"; g.fillRect(0, TABLE, W, H - TABLE);
+    // wool
+    g.fillStyle = "#f3e6c8";
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) { g.beginPath(); g.arc(WOOL.x + 30 + i * 32, WOOL.y + 40 + j * 46, 34, 0, 7); g.fill(); }
+    g.fillStyle = "#8a6d3b"; g.font = "800 20px 'Baloo 2', sans-serif"; g.textAlign = "center";
+    g.fillText(t("m01.art.wool"), WOOL.x + WOOL.w / 2, WOOL.y - 10);
+    g.fillStyle = "#5b6b7c"; g.fillText(t("m01.art.paper"), 710, TABLE - 40);
+    // bits
+    bits.forEach(b => { g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.fillStyle = b.c; g.strokeStyle = "#b7c2cc"; g.lineWidth = 1.5; g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); g.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h); g.restore(); });
+    // field glow
+    if (charge > 0.08) { const grd = g.createRadialGradient(rod.x, rod.y, 10, rod.x, rod.y, 60 + 230 * charge); grd.addColorStop(0, `rgba(63,127,217,${.25 * charge})`); grd.addColorStop(1, "rgba(63,127,217,0)"); g.fillStyle = grd; g.beginPath(); g.arc(rod.x, rod.y, 60 + 230 * charge, 0, 7); g.fill(); }
+    // rod
+    g.fillStyle = "#2d3540"; g.beginPath(); g.roundRect(rod.x - HALF, rod.y - 11, HALF * 2, 22, 11); g.fill();
+    const n = Math.round(charge * 10);
+    for (let i = 0; i < n; i++) { const x = rod.x - HALF + 14 + i * ((HALF * 2 - 28) / 9); g.fillStyle = "#3f7fd9"; g.beginPath(); g.arc(x, rod.y, 8, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 4, rod.y); g.lineTo(x + 4, rod.y); g.stroke(); }
+    if (!dragging && charge < .05 && picked === 0) { g.fillStyle = "#ff7a59"; g.font = "800 18px 'Baloo 2', sans-serif"; g.fillText(t("m01.art.rub"), rod.x, rod.y - 24); }
+    // charge meter
+    g.fillStyle = "#1d2b3a"; g.textAlign = "left"; g.font = "800 18px 'Baloo 2', sans-serif"; g.fillText(t("m01.lab.charge"), 20, 32);
+    g.fillStyle = "#dfe7ee"; g.fillRect(110, 18, 220, 18); g.fillStyle = "#3f7fd9"; g.fillRect(110, 18, 220 * charge, 18);
+  }
+  let labRaf = null;
+  function loop() { step(); draw(); labRaf = requestAnimationFrame(loop); }
+  const enterLab = () => { if (!labRaf) loop(); guides["s-lab"].say(t("m01.lab.intro")); };
+
+  /* ---------- BUILD ---------- */
+  Quest.checklist(document.getElementById("checklist"), t("m01.build.steps"), () => {
+    flow.unlock("s-build"); Sfx.ding(); Pulpo.jump(guides["s-build"].pulpoEl); guides["s-build"].say(t("m01.build.done"));
+  });
+  document.getElementById("build-skip").onclick = () => { flow.unlock("s-build"); flow.next(); };
+  const enterBuild = () => guides["s-build"].say(t("m01.build.intro"));
+
+  /* ---------- MYSTERY ---------- */
+  Quest.mystery({
+    scene: document.getElementById("s-mystery"), prefix: "m01.mystery", guide: guides["s-mystery"],
+    opts: [["water", "💧"], ["cold", "🥶"], ["clouds", "☁️"]], correct: "water",
+    onDone: () => flow.unlock("s-mystery")
+  });
+  const enterMystery = () => guides["s-mystery"].say(t("m01.mystery.intro"));
+
+  /* ---------- DRAW ---------- */
+  new DrawPad(document.getElementById("pad"), {
+    stamps: ["pic.rod", "pic.plus", "pic.minus", "pic.arrow"],
+    checklist: t("m01.draw.check"), file: t("m01.draw.file"),
+    caption: t("draw.caption", { mission: `${t("label.mission", { n: 1 })} · ${t("missions.m01.title")}` }),
+    onProgress(n) { if (n === 8) { flow.unlock("s-draw"); guides["s-draw"].say(t("m01.draw.nice")); } }
+  });
+  document.getElementById("draw-skip").onclick = () => { flow.unlock("s-draw"); flow.next(); };
+  const enterDraw = () => guides["s-draw"].say(t("m01.draw.intro"));
+
+  /* ---------- BADGE ---------- */
+  function enterBadge() {
+    Progress.complete("m01");
+    const inner = `<path d="M132 62 L100 122 H124 L104 176 L150 106 H126 L146 62Z" fill="#ffe46b" stroke="#fff6b0" stroke-width="3"/>`;
+    document.getElementById("badge").innerHTML = badgeSVG(inner, t("m01.badge.name"), "#3f7fd9") +
+      `<div class="station lit" style="max-width:420px;margin:18px auto 0">${stationSVG()}</div>`;
+    Sfx.win(); confetti();
+    guides["s-badge"].say(t("m01.badge.lines"));
+  }
+
+  const flow = new Flow(document.querySelectorAll(".scene"), document.getElementById("dots"), {
+    "s-hook": enterHook, "s-charges": enterCharges, "s-rules": enterRules, "s-lab": enterLab,
+    "s-build": enterBuild, "s-mystery": enterMystery, "s-draw": enterDraw, "s-badge": enterBadge
+  });
+  flow.go(0);
+});
+</script>
+</body>
+</html>

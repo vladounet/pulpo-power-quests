@@ -1,6 +1,7 @@
 # Contributing to Pulpo's Power Quests
 
 Thank you for helping kids fall in love with electricity! 🐙⚡
+Pulpo's Power Quests is created and maintained by [wonderfull.ch](https://wonderfull.ch), which reviews and merges contributions and keeps the missions safe and accurate.
 You don't need to be a programmer to help. Here are the most useful ways to contribute:
 
 | I want to... | Start here |

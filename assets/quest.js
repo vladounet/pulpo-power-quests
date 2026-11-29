@@ -88,8 +88,27 @@
     }
     const snd = document.getElementById("sound");
     if (snd) soundButton(snd);
+    addCredit();
     bubbles();
     document.body.classList.add("i18n-ready");
+  }
+
+  /* ---------- credit: wonderfull.ch creates and maintains this project ---------- */
+  const CREATOR = { name: "wonderfull.ch", url: "https://wonderfull.ch" };
+  const REPO = "https://github.com/vladounet/pulpo-power-quests";
+  function addCredit() {
+    if (!document.querySelector('meta[name="author"]')) {
+      const m = document.createElement("meta"); m.name = "author"; m.content = CREATOR.name; document.head.appendChild(m);
+    }
+    const main = document.querySelector("main");
+    if (!main || document.querySelector(".site-foot")) return;
+    const f = document.createElement("footer");
+    f.className = "site-foot";
+    f.innerHTML = t("credit.line", {
+      creator: `<a href="${CREATOR.url}" target="_blank" rel="noopener">${CREATOR.name}</a>`,
+      github: `<a href="${REPO}" target="_blank" rel="noopener">GitHub</a>`
+    });
+    main.after(f);
   }
 
   /* ---------- Pulpo SVG ---------- */
