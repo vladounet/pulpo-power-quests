@@ -75,7 +75,7 @@
   /* Load string files, translate the page, and mount the shared top-bar controls. */
   async function ready(names, opts = {}) {
     const langs = i18n.lang === "en" ? ["en"] : ["en", i18n.lang];
-    await Promise.all(names.flatMap(n => langs.map(l => loadScript(`${BASE}i18n/${l}/${n}.js`))));
+    await Promise.all([...names.flatMap(n => langs.map(l => loadScript(`${BASE}i18n/${l}/${n}.js`))), Voice.load()]);
     document.documentElement.lang = i18n.lang;
     i18n.apply();
     if (opts.title) document.title = t(opts.title);
@@ -92,6 +92,40 @@
     bubbles();
     document.body.classList.add("i18n-ready");
   }
+
+  /* ---------- Pulpo's voice: pre-recorded clips from tools/voice/generate.py ----------
+     audio/<lang>/manifest.json maps voiceId → seconds. No manifest (or file://) → silent, as before. */
+  function voiceId(lang, text) { // keep in sync with tools/voice/extract-lines.js
+    let h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0x5bd1e995;
+    const s = lang + "|" + text;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ c, 0x5bd1e995) >>> 0;
+    }
+    return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+  }
+  const Voice = {
+    manifest: {}, current: null,
+    async load() {
+      try {
+        const r = await fetch(`${BASE}audio/${i18n.lang}/manifest.json`, { cache: "no-cache" });
+        if (r.ok) this.manifest = await r.json();
+      } catch (e) { /* offline or file:// — no voice */ }
+    },
+    /* plays the clip for this text if there is one; returns its length in seconds (0 if none) */
+    play(text) {
+      this.stop();
+      if (Sfx.muted) return 0;
+      const id = voiceId(i18n.lang, text), secs = this.manifest[id];
+      if (!secs) return 0;
+      const a = new Audio(`${BASE}audio/${i18n.lang}/${id}.mp3`);
+      this.current = a;
+      a.play().catch(() => { /* blocked until the first tap: that's fine */ });
+      return secs;
+    },
+    stop() { if (this.current) { this.current.pause(); this.current = null; } }
+  };
 
   /* ---------- credit: wonderfull.ch creates and maintains this project ---------- */
   const CREATOR = { name: "wonderfull.ch", url: "https://wonderfull.ch" };
@@ -228,6 +262,9 @@
           const textEl = document.createElement("span");
           this.bubble.innerHTML = ""; this.bubble.appendChild(textEl);
           Pulpo.mood(this.pulpoEl, "talk");
+          // with a voice clip, type along with the voice instead of at a fixed speed
+          const secs = Voice.play(line.t);
+          const speed = secs ? Math.max(12, Math.min(70, (secs * 1000 * 0.9) / tokens.length)) : (opts.speed || 22);
           const finish = () => {
             if (finished) return; finished = true;
             clearInterval(this.timer);
@@ -249,7 +286,7 @@
             n += 1;
             textEl.innerHTML = tokens.slice(0, n).join("") + '<span class="caret"></span>';
             if (n >= tokens.length) finish();
-          }, opts.speed || 22);
+          }, speed);
         };
         show();
       });
@@ -290,7 +327,7 @@
   };
   function soundButton(btn) {
     const paint = () => { btn.textContent = Sfx.muted ? "🔇" : "🔊"; btn.setAttribute("aria-label", t(Sfx.muted ? "sound.off" : "sound.on")); };
-    paint(); btn.onclick = () => { Sfx.toggle(); paint(); Sfx.click(); };
+    paint(); btn.onclick = () => { if (Sfx.toggle()) Voice.stop(); paint(); Sfx.click(); };
   }
 
   /* ---------- progress ---------- */

@@ -3,3 +3,5 @@ Thumbs.db
 .claude/
 node_modules/
 *.log
+voice/candidates/
+voice/.tmp/

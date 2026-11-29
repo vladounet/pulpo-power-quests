@@ -1,0 +1,42 @@
+{
+  "_comment": "Pulpo's voice settings for tools/voice/generate.py. Emotion comes mainly from the reference clip used for each mood (voice/refs/<lang>/<mood>.wav); speed and the optional non-verbal tags add to it.",
+  "design": {
+    "_comment": "Used only to create the first candidate voices (step 1). OmniVoice voice-design words: male/female; child/teenager/young adult/middle-aged/elderly; very low pitch .. very high pitch; whisper.",
+    "instruct": "male, young adult, high pitch",
+    "candidates": 6
+  },
+  "moods": {
+    "happy": { "speed": 1.03, "tag": "" },
+    "talk":  { "speed": 1.03, "tag": "" },
+    "wow":   { "speed": 1.08, "tag": "[surprise-wa]" },
+    "think": { "speed": 0.95, "tag": "[question-ah]" },
+    "oops":  { "speed": 1.0,  "tag": "[surprise-oh]" },
+    "proud": { "speed": 1.04, "tag": "" }
+  },
+  "_tags": "Tags are only added with --tags, at the start of a line. The tts-omni README notes [laughter] garbles audio, so it's not used.",
+  "samples": {
+    "_comment": "Short acted lines used to record one reference clip per mood and language (step 2). Punctuation and wording carry the emotion.",
+    "en": {
+      "happy": "Hello, Cadet! What a lovely day for an experiment, don't you think?",
+      "wow": "Whoa! Did you see that? That was absolutely AMAZING!",
+      "think": "Hmm... let me think about this. What if we tried it the other way round?",
+      "oops": "Uh-oh... oh no, no, no. That was NOT supposed to happen!",
+      "proud": "You did it! I'm so proud of you, Cadet. That was brilliant!"
+    },
+    "fr": {
+      "happy": "Salut, Capitaine ! Quelle belle journée pour une expérience, tu ne trouves pas ?",
+      "wow": "Waouh ! Tu as vu ça ? C'était absolument INCROYABLE !",
+      "think": "Hmm... laisse-moi réfléchir. Et si on essayait dans l'autre sens ?",
+      "oops": "Oh oh... oh non, non, non. Ça ne devait PAS se passer comme ça !",
+      "proud": "Tu as réussi ! Je suis tellement fier de toi, Capitaine. C'était génial !"
+    },
+    "de": {
+      "happy": "Hallo, Funkenprofi! Was für ein schöner Tag für ein Experiment, oder?",
+      "wow": "Wow! Hast du das gesehen? Das war ja UNGLAUBLICH!",
+      "think": "Hmm... lass mich mal überlegen. Was wäre, wenn wir es andersherum probieren?",
+      "oops": "Oh oh... oh nein, nein, nein. Das sollte so NICHT passieren!",
+      "proud": "Du hast es geschafft! Ich bin so stolz auf dich, Funkenprofi. Das war großartig!"
+    }
+  },
+  "output": { "bitrate": "40k" }
+}
