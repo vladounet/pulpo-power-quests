@@ -1,9 +1,9 @@
 {
   "_comment": "Pulpo's voice settings for tools/voice/generate.py. Emotion comes mainly from the reference clip used for each mood (voice/refs/<lang>/<mood>.wav); speed and the optional non-verbal tags add to it.",
   "design": {
-    "_comment": "Used only to create the first candidate voices (step 1). OmniVoice voice-design words: male/female; child/teenager/young adult/middle-aged/elderly; very low pitch .. very high pitch; whisper.",
-    "instruct": "male, young adult, high pitch",
-    "candidates": 6
+    "_comment": "Pulpo has a girl's voice. Used only to create the first candidate voices (step 1): `candidates` takes per instruct. OmniVoice voice-design words: male/female; child/teenager/young adult/middle-aged/elderly; very low pitch .. very high pitch; whisper.",
+    "instruct": ["female, child, high pitch", "female, teenager, high pitch", "female, child, very high pitch"],
+    "candidates": 2
   },
   "moods": {
     "happy": { "speed": 1.03, "tag": "" },
@@ -28,7 +28,7 @@
       "wow": "Waouh ! Tu as vu ça ? C'était absolument INCROYABLE !",
       "think": "Hmm... laisse-moi réfléchir. Et si on essayait dans l'autre sens ?",
       "oops": "Oh oh... oh non, non, non. Ça ne devait PAS se passer comme ça !",
-      "proud": "Tu as réussi ! Je suis tellement fier de toi, Capitaine. C'était génial !"
+      "proud": "Tu as réussi ! Je suis tellement fière de toi, Capitaine. C'était génial !"
     },
     "de": {
       "happy": "Hallo, Funkenprofi! Was für ein schöner Tag für ein Experiment, oder?",

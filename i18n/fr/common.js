@@ -2,6 +2,7 @@
 Quest.i18n.add("fr", {
   game: { title: "Les Quêtes Électriques de Pulpo", cadet: "Capitaine" },
   credit: { line: "🐙 Les Quêtes Électriques de Pulpo sont imaginées par {creator} : des histoires qui donnent aux enfants l'envie de découvrir le monde. Gratuit et open source, sur {github}." },
+  voice: { listen: "▶ Écouter", replay: "🔁 Réécouter", stop: "Arrêter", auto: "AUTO", autoOn: "Pulpo lit tout à voix haute", autoOff: "Lecture automatique coupée : touche ▶ pour écouter" },
   nav: { map: "◂ Carte", mapAria: "Retour à la carte de Voltopia" },
   sound: { on: "Son activé", off: "Son coupé" },
 

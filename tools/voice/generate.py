@@ -76,19 +76,27 @@ def duration(path):
 def cmd_design(args):
     """Each language gets its OWN native base voice, designed directly in that language
     (a French speaker for French, a German speaker for German), so there's no foreign accent."""
-    instruct = args.instruct or CFG["design"]["instruct"]
+    instructs = [args.instruct] if args.instruct else CFG["design"]["instruct"]
+    if isinstance(instructs, str):
+        instructs = [instructs]
     n = args.n or CFG["design"]["candidates"]
     for lang in args.langs:
         text = CFG["samples"][lang]["happy"]
-        for k in range(1, n + 1):
-            seed(1000 + k)
-            audio = model().generate(text=text, language=lang, instruct=instruct, speed=1.03)[0]
-            out = CANDS / lang / f"base-{k}.wav"
-            write_wav(out, audio)
-            out.with_suffix(".txt").write_text(text)
-        print(f"  {lang}: {n} candidates in voice/candidates/{lang}/base-*.wav", flush=True)
+        k = 0
+        lines = []
+        for ins in instructs:
+            for j in range(1, n + 1):
+                k += 1
+                seed(1000 + j)
+                audio = model().generate(text=text, language=lang, instruct=ins, speed=1.03)[0]
+                out = CANDS / lang / f"base-{k}.wav"
+                write_wav(out, audio)
+                out.with_suffix(".txt").write_text(text)
+                lines.append(f"base-{k}: {ins}")
+        (CANDS / lang / "candidates.txt").write_text("\n".join(lines) + "\n")
+        print(f"  {lang}: {k} candidates in voice/candidates/{lang}/base-*.wav (see candidates.txt)", flush=True)
     print(f"\nFor each language, listen to voice/candidates/<lang>/base-*.wav and copy your favourite to "
-          f"voice/refs/<lang>/base.wav (+ .txt). Pick voices that feel like the same character. Instruct: '{instruct}'.")
+          f"voice/refs/<lang>/base.wav (+ .txt). Pick voices that feel like the same character. Styles: {instructs}.")
 
 
 # ---------- step 2: acted mood references per language ----------

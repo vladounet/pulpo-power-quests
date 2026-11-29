@@ -87,7 +87,7 @@
       ls.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b && b.dataset.lang !== i18n.lang) i18n.setLang(b.dataset.lang); });
     }
     const snd = document.getElementById("sound");
-    if (snd) soundButton(snd);
+    if (snd) { soundButton(snd); autoButton(snd); }
     addCredit();
     bubbles();
     document.body.classList.add("i18n-ready");
@@ -106,26 +106,54 @@
     return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
   }
   const Voice = {
-    manifest: {}, current: null,
+    manifest: {}, current: null, text: null, listeners: new Set(),
+    auto: store.get("pulpo.autovoice", true),   // read every line aloud automatically
+    get available() { return Object.keys(this.manifest).length > 0; },
     async load() {
       try {
         const r = await fetch(`${BASE}audio/${i18n.lang}/manifest.json`, { cache: "no-cache" });
         if (r.ok) this.manifest = await r.json();
       } catch (e) { /* offline or file:// — no voice */ }
     },
+    has(text) { return !!this.manifest[voiceId(i18n.lang, text)]; },
+    emit(state) { this.listeners.forEach(fn => fn(state, this.text)); }, // playing | ended | stopped | blocked
     /* plays the clip for this text if there is one; returns its length in seconds (0 if none) */
     play(text) {
       this.stop();
-      if (Sfx.muted) return 0;
       const id = voiceId(i18n.lang, text), secs = this.manifest[id];
-      if (!secs) return 0;
+      if (!secs || Sfx.muted) return 0;
       const a = new Audio(`${BASE}audio/${i18n.lang}/${id}.mp3`);
-      this.current = a;
-      a.play().catch(() => { /* blocked until the first tap: that's fine */ });
+      this.current = a; this.text = text;
+      a.onended = () => { if (this.current === a) { this.current = null; this.emit("ended"); } };
+      a.play().then(() => { if (this.current === a) this.emit("playing"); }).catch(() => {
+        // Browsers block sound on a fresh page until the first tap: play as soon as there is one.
+        if (this.current !== a) return;
+        this.emit("blocked");
+        const unlock = () => { if (this.current === a) a.play().then(() => this.emit("playing")).catch(() => {}); };
+        document.addEventListener("pointerdown", unlock, { once: true, capture: true });
+      });
       return secs;
     },
-    stop() { if (this.current) { this.current.pause(); this.current = null; } }
+    stop() { if (this.current) { const a = this.current; this.current = null; a.pause(); this.emit("stopped"); } },
+    setAuto(on) { this.auto = on; store.set("pulpo.autovoice", on); if (!on) this.stop(); }
   };
+
+  /* AUTO toggle next to the speaker icon (only on pages that have voice clips) */
+  function autoButton(soundBtn) {
+    if (!Voice.available || document.getElementById("autovoice")) return;
+    const b = document.createElement("button");
+    b.id = "autovoice"; b.type = "button"; b.className = "icon-btn auto-btn";
+    const paint = () => {
+      b.innerHTML = `🗣️ <span>${t("voice.auto")}</span>`;
+      b.classList.toggle("off", !Voice.auto);
+      b.setAttribute("aria-pressed", String(Voice.auto));
+      b.setAttribute("aria-label", t(Voice.auto ? "voice.autoOn" : "voice.autoOff"));
+      b.title = b.getAttribute("aria-label");
+    };
+    b.onclick = () => { Voice.setAuto(!Voice.auto); paint(); Sfx.click(); toast(t(Voice.auto ? "voice.autoOn" : "voice.autoOff")); };
+    paint();
+    soundBtn.before(b);
+  }
 
   /* ---------- credit: wonderfull.ch creates and maintains this project ---------- */
   const CREATOR = { name: "wonderfull.ch", url: "https://wonderfull.ch" };
@@ -248,6 +276,17 @@
       this.bubble = root.querySelector(".bubble");
       this.bubble.setAttribute("aria-live", "polite");
       this.timer = null;
+      this.voiceText = null; this.voiceBtn = null; this.played = false;
+      Voice.listeners.add((state, text) => { if (this.voiceBtn && text === this.voiceText) this.paintVoice(state); });
+    }
+    /* the little voice button in the bubble: ▶ Listen → 🔊 (playing, tap to stop) → 🔁 Replay */
+    paintVoice(state) {
+      const b = this.voiceBtn; if (!b) return;
+      if (state === "playing") this.played = true;
+      const playing = state === "playing";
+      b.classList.toggle("playing", playing);
+      b.innerHTML = playing ? "🔊" : this.played ? t("voice.replay") : t("voice.listen");
+      b.setAttribute("aria-label", playing ? t("voice.stop") : this.played ? t("voice.replay") : t("voice.listen"));
     }
     /* lines: a string, {t, mood}, or an array of them. Resolves once the last line is shown. */
     say(lines, opts = {}) {
@@ -262,13 +301,27 @@
           const textEl = document.createElement("span");
           this.bubble.innerHTML = ""; this.bubble.appendChild(textEl);
           Pulpo.mood(this.pulpoEl, "talk");
-          // with a voice clip, type along with the voice instead of at a fixed speed
-          const secs = Voice.play(line.t);
+          // voice: a button to listen/replay, and autoplay when AUTO is on
+          this.voiceBtn = null; this.played = false;
+          this.voiceText = Voice.has(line.t) ? line.t : null;
+          if (this.voiceText) {
+            const vb = document.createElement("button");
+            vb.type = "button"; vb.className = "voice-btn";
+            vb.onclick = (ev) => {
+              ev.stopPropagation();
+              if (Voice.current && Voice.text === line.t) Voice.stop(); else Voice.play(line.t);
+            };
+            this.voiceBtn = vb;
+            this.bubble.appendChild(vb);
+            this.paintVoice("idle");
+          }
+          // with a voice clip playing, type along with the voice instead of at a fixed speed
+          const secs = this.voiceText && Voice.auto ? Voice.play(line.t) : 0;
           const speed = secs ? Math.max(12, Math.min(70, (secs * 1000 * 0.9) / tokens.length)) : (opts.speed || 22);
           const finish = () => {
             if (finished) return; finished = true;
             clearInterval(this.timer);
-            textEl.innerHTML = line.t;
+            textEl.innerHTML = line.t + " ";
             Pulpo.mood(this.pulpoEl, line.mood || "happy");
             if (idx < list.length - 1) {
               const b = document.createElement("button");
@@ -349,6 +402,7 @@
     }
     go(i) {
       if (i < 0 || i >= this.scenes.length) return;
+      Voice.stop();
       this.scenes.forEach((s, k) => s.classList.toggle("active", k === i));
       this.i = i;
       if (this.dotsEl) [...this.dotsEl.children].forEach((d, k) => { d.className = k < i ? "done" : k === i ? "now" : ""; });

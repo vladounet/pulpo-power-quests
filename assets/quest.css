@@ -116,6 +116,18 @@ h2 { font-size: clamp(26px, 4.5vw, 40px); }
   animation: nudge 1.4s ease-in-out infinite;
 }
 @keyframes nudge { 50% { transform: translateX(5px); } }
+.voice-btn {
+  position: absolute; top: -14px; right: 16px; z-index: 2; box-shadow: 0 3px 8px rgba(0,0,0,.18);
+  display: inline-flex; align-items: center; gap: 4px;
+  font: 800 14px var(--font-head); color: var(--ocean-2); background: #fff4d1; border: 2px solid #f6d77a;
+  border-radius: 999px; padding: 3px 10px; cursor: pointer; line-height: 1.2;
+}
+.voice-btn:hover { background: #ffe9a8; }
+.voice-btn.playing { background: var(--glow); border-color: var(--pulpo); animation: speak .8s ease-in-out infinite; }
+@keyframes speak { 50% { transform: scale(1.12); } }
+.auto-btn span { font: 800 12px var(--font-head); letter-spacing: .05em; }
+.auto-btn.off { opacity: .5; }
+.auto-btn.off span { text-decoration: line-through; }
 .bubble .caret { display: inline-block; width: 2px; height: 1em; background: currentColor; vertical-align: -2px; animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 

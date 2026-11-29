@@ -82,10 +82,10 @@ Reviews say the same thing over and over: **the parts are good, but the instruct
 
 ## 3. The story frame
 
-**Voltopia, Pulpo's reef city, has gone dark.** A storm scrambled every wire on the seabed. Pulpo has 8 arms, so he can hold 8 wires at once, but he needs a **Spark Cadet** (the child) to bring the city back, one district at a time.
+**Voltopia, Pulpo's reef city, has gone dark.** A storm scrambled every wire on the seabed. Pulpo has 8 arms, so she can hold 8 wires at once, but she needs a **Spark Cadet** (the child) to bring the city back, one district at a time.
 
 - Every mission switches on one building in Voltopia. The home page is a map of the city that **lights up** as missions are finished.
-- Pulpo's quirks: he counts on his arms, says "Holy calamari!", and gets things comically wrong so the kid can correct him. His suckers stick to magnets, and he's scared of short circuits ("they make my ink squirt!").
+- Pulpo's quirks: she counts on her arms, says "Holy calamari!", and gets things comically wrong so the kid can correct her. Her suckers stick to magnets, and she's scared of short circuits ("they make my ink squirt!").
 - Missions are grouped into 4 reef zones. Each zone ends with a **boss quest**: a challenge with no step-by-step instructions.
 
 ## 4. Mission list
@@ -152,7 +152,7 @@ Left out on purpose: Joule's law heating (hot wire, not a good fit for this age)
 ## 5. Page design (proposal for phase 2)
 
 - **Pure HTML**: one file per mission, plus a shared `pulpo.css` and `quest.js`. No build step, and it works offline (open from a folder or a USB stick).
-- **Pulpo** is an inline SVG drawn from the plush: a round yellow head, cream suckers, black dot eyes, and arms that wiggle on a CSS idle animation. He has 5 or 6 expressions (happy, shocked, thinking, ink-squirt, proud).
+- **Pulpo** is an inline SVG drawn from the plush: a round yellow head, cream suckers, black dot eyes, and arms that wiggle on a CSS idle animation. She has 5 or 6 expressions (happy, shocked, thinking, ink-squirt, proud).
 - **Simulator**: an SVG board where the kit's modules are drawn the way they really look (green bases, red and black terminals). The kid drags wire ends between terminals; the bulb glows and the motor spins only when the loop is right. A short circuit makes Pulpo squirt ink.
 - **Real-kit checklist** with big tick boxes. **Draw it** uses a built-in canvas (pen, colours, symbol stamps) with "save picture", plus a printable PDF option for paper.
 - **Progress** (badges and the lit-up city) is saved in the browser. It's per device, which is fine for a home kit.

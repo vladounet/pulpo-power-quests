@@ -55,7 +55,7 @@ The full plan is in [`docs/QUEST-PLAN.md`](docs/QUEST-PLAN.md): the kit inventor
 
 - **A real circuit simulator.** Kids clip wires between knobs on parts that look like the kit's green modules. A small solver works out the actual current, so two bulbs in series really are dimmer, and unscrewing a bulb really breaks the loop. Short circuits make Pulpo squirt ink.
 - **Pulpo**, drawn in SVG, with moods (happy, wow, thinking, oops, proud), talking speech bubbles, and sounds made in the browser (no audio files).
-- **Pulpo's voice (optional):** expressive voice-over for every speech bubble in every language, generated locally with OmniVoice. Each language has its own native voice (no foreign accent), and each mood (happy, wow, think, oops, proud) uses its own acted reference clip. See [`tools/voice/`](tools/voice/README.md).
+- **Pulpo's voice (optional):** expressive voice-over for every speech bubble in every language, generated locally with OmniVoice. Each language has its own native voice (no foreign accent), and each mood (happy, wow, think, oops, proud) uses its own acted reference clip. Pulpo reads each line aloud as you land on a page (switch it off with the AUTO button next to the speaker), with a 🔁 Replay button in every bubble. See [`tools/voice/`](tools/voice/README.md).
 - **A drawing pad** with kit-part and circuit-symbol stamps, saved as a PNG.
 - **Three languages**, with all text kept outside the code so translators never touch JavaScript.
 

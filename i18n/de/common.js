@@ -2,6 +2,7 @@
 Quest.i18n.add("de", {
   game: { title: "Pulpos Strom-Abenteuer", cadet: "Funkenprofi" },
   credit: { line: "🐙 Pulpos Strom-Abenteuer kommt von {creator} – Geschichten, die Kinder neugierig auf die Welt machen. Kostenlos und Open Source auf {github}." },
+  voice: { listen: "▶ Anhören", replay: "🔁 Nochmal", stop: "Stopp", auto: "AUTO", autoOn: "Pulpo liest automatisch vor", autoOff: "Automatisches Vorlesen ist aus: Tippe auf ▶ zum Anhören" },
   nav: { map: "◂ Karte", mapAria: "Zurück zur Karte von Voltopia" },
   sound: { on: "Ton an", off: "Ton aus" },
 

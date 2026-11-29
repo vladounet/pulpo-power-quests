@@ -3,6 +3,7 @@
 Quest.i18n.add("en", {
   game: { title: "Pulpo's Power Quests", cadet: "Cadet" },
   credit: { line: "🐙 Pulpo's Power Quests is created by {creator}: stories that make kids curious about the world. Free and open source on {github}." },
+  voice: { listen: "▶ Listen", replay: "🔁 Replay", stop: "Stop", auto: "AUTO", autoOn: "Pulpo reads aloud automatically", autoOff: "Automatic reading is off: tap ▶ to listen" },
   nav: { map: "◂ Map", mapAria: "Back to the Voltopia map" },
   sound: { on: "Sound on", off: "Sound off" },
 
