@@ -6,3 +6,5 @@ node_modules/
 voice/candidates/
 voice/.tmp/
 voice/lines/
+__pycache__/
+*.pyc
