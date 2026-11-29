@@ -391,14 +391,36 @@
   };
 
   /* ---------- scenes ---------- */
+  /* Scenes of a mission. Navigation for grown-ups and returning kids:
+     the progress dots are clickable, every step has a discreet "Skip ›",
+     and the page remembers the last step and offers "Resume" on the next visit. */
   class Flow {
     constructor(scenes, dotsEl, handlers = {}) {
       this.scenes = [...scenes]; this.dotsEl = dotsEl; this.handlers = handlers; this.i = -1;
-      if (dotsEl) dotsEl.innerHTML = this.scenes.map(() => "<i></i>").join("");
+      this.key = "pulpo.step." + location.pathname.replace(/^.*\//, "");
+      if (dotsEl) {
+        dotsEl.innerHTML = this.scenes.map((_, k) => `<button type="button" data-step="${k}" aria-label="${t("nav.step", { n: k + 1 })}" title="${t("nav.step", { n: k + 1 })}"></button>`).join("");
+        dotsEl.addEventListener("click", e => { const b = e.target.closest("[data-step]"); if (b) { Sfx.click(); this.jump(+b.dataset.step); } });
+      }
+      // a discreet skip in every step except the last
+      this.scenes.slice(0, -1).forEach(s => {
+        const row = s.querySelector(".continue-row"); if (!row) return;
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "skip-step"; b.textContent = t("nav.skip");
+        b.onclick = () => { Sfx.click(); this.jump(this.i + 1); };
+        row.prepend(b);
+      });
       document.addEventListener("click", (e) => {
         const b = e.target.closest("[data-next]");
         if (b && !b.disabled) { Sfx.click(); this.next(); }
       });
+      this.resumeAt = store.get(this.key, 0);
+    }
+    /* jump to any step, unlocking it (used by dots, skip and resume) */
+    jump(i) {
+      if (i < 0 || i >= this.scenes.length) return;
+      this.unlock(this.scenes[Math.max(0, i - 1)].id);
+      this.go(i);
     }
     go(i) {
       if (i < 0 || i >= this.scenes.length) return;
@@ -406,8 +428,22 @@
       this.scenes.forEach((s, k) => s.classList.toggle("active", k === i));
       this.i = i;
       if (this.dotsEl) [...this.dotsEl.children].forEach((d, k) => { d.className = k < i ? "done" : k === i ? "now" : ""; });
+      // remember where we are (the last step means "finished": start fresh next time)
+      store.set(this.key, i < this.scenes.length - 1 ? i : 0);
+      this.offerResume();
       window.scrollTo({ top: 0, behavior: "smooth" });
       const h = this.handlers[this.scenes[i].id]; if (h) h(this.scenes[i]);
+    }
+    offerResume() {
+      let pill = document.querySelector(".resume-pill");
+      const show = this.i === 0 && this.resumeAt > 0 && this.resumeAt < this.scenes.length - 1;
+      if (!show) { if (pill) pill.remove(); return; }
+      if (pill) return;
+      pill = document.createElement("button");
+      pill.type = "button"; pill.className = "resume-pill";
+      pill.textContent = t("nav.resume", { n: this.resumeAt + 1 });
+      pill.onclick = () => { Sfx.click(); const at = this.resumeAt; this.resumeAt = 0; this.jump(at); };
+      document.querySelector("main").prepend(pill);
     }
     next() { this.go(this.i + 1); }
     unlock(sceneId) { document.getElementById(sceneId).querySelectorAll("[data-next]").forEach(b => b.disabled = false); }

@@ -162,11 +162,16 @@ def cmd_lines(args):
         for i, r in enumerate(todo, 1):
             m = CFG["moods"].get(r["mood"], CFG["moods"]["happy"])
             text = r["say"]
+            lang_cfg = CFG.get("languages", {}).get(lang, {})
+            if lang_cfg.get("tail"):
+                text = text.rstrip() + lang_cfg["tail"]
             if args.tags and m.get("tag"):
                 text = f"{m['tag']} {text}"
             prompt = get_prompt(r["mood"])
             seed(int(r["id"][:8], 16) % 100000)  # same line → same take, run after run
-            kw = dict(text=text, language=lang, speed=m.get("speed", 1.0))
+            # per-language time factor: more time = the model doesn't squeeze (and fade) the last word
+            lang_time = lang_cfg.get("time", 1.0)
+            kw = dict(text=text, language=lang, speed=m.get("speed", 1.0) / lang_time)
             if prompt is not None:
                 kw["voice_clone_prompt"] = prompt
             else:

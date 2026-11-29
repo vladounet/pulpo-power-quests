@@ -2,16 +2,38 @@
   "_comment": "Pulpo's voice settings for tools/voice/generate.py. Emotion comes mainly from the reference clip used for each mood (voice/refs/<lang>/<mood>.wav); speed and the optional non-verbal tags add to it.",
   "design": {
     "_comment": "Pulpo has a girl's voice. Used only to create the first candidate voices (step 1): `candidates` takes per instruct. OmniVoice voice-design words: male/female; child/teenager/young adult/middle-aged/elderly; very low pitch .. very high pitch; whisper.",
-    "instruct": ["female, child, high pitch", "female, teenager, high pitch", "female, child, very high pitch"],
+    "instruct": [
+      "female, child, high pitch",
+      "female, teenager, high pitch",
+      "female, child, very high pitch"
+    ],
     "candidates": 2
   },
   "moods": {
-    "happy": { "speed": 1.03, "tag": "" },
-    "talk":  { "speed": 1.03, "tag": "" },
-    "wow":   { "speed": 1.08, "tag": "[surprise-wa]" },
-    "think": { "speed": 0.95, "tag": "[question-ah]" },
-    "oops":  { "speed": 1.0,  "tag": "[surprise-oh]" },
-    "proud": { "speed": 1.04, "tag": "" }
+    "happy": {
+      "speed": 1.03,
+      "tag": ""
+    },
+    "talk": {
+      "speed": 1.03,
+      "tag": ""
+    },
+    "wow": {
+      "speed": 1.08,
+      "tag": "[surprise-wa]"
+    },
+    "think": {
+      "speed": 0.95,
+      "tag": "[question-ah]"
+    },
+    "oops": {
+      "speed": 1.0,
+      "tag": "[surprise-oh]"
+    },
+    "proud": {
+      "speed": 1.04,
+      "tag": ""
+    }
   },
   "_tags": "Tags are only added with --tags, at the start of a line. The tts-omni README notes [laughter] garbles audio, so it's not used.",
   "samples": {
@@ -38,5 +60,22 @@
       "proud": "Du hast es geschafft! Ich bin so stolz auf dich, Funkenprofi. Das war großartig!"
     }
   },
-  "output": { "bitrate": "40k" }
+  "output": {
+    "bitrate": "40k"
+  },
+  "languages": {
+    "_comment": "Per-language tweaks. time > 1 gives more time per sentence. tail is appended to every line before synthesis: in French this voice lets the last word fade away; a trailing ellipsis moves that fade onto a pause after the sentence (measured: weak endings 6/8 → 3/8 on the worst clips).",
+    "en": {
+      "time": 1.0,
+      "tail": ""
+    },
+    "fr": {
+      "time": 1.0,
+      "tail": " …"
+    },
+    "de": {
+      "time": 1.0,
+      "tail": ""
+    }
+  }
 }

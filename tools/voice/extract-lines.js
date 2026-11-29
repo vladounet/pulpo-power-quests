@@ -45,7 +45,8 @@ function clean(text, lang) {
     .replace(/(^|[\s(«„"])\+(?=[\s.,!?)»“"]|$)/g, `$1${w.plus}`)  // lone + / −
     .replace(/(^|[\s(«„"])[−-](?=[\s.,!?)»“"]|$)/g, `$1${w.minus}`)
     .replace(/[\p{Extended_Pictographic}★⭐️‍]/gu, "") // emoji, ★, ⭐
-    .replace(/\s+([.,!?;:])/g, lang === "fr" ? " $1" : "$1")
+    // no space before punctuation, even in French: the TTS treats " !" as a separate token and fades the last word
+    .replace(/[\s\u00a0\u202f]+([.,!?;:…])/g, "$1")
     .replace(/\s{2,}/g, " ")
     .trim();
 }
