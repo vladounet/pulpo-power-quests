@@ -1,0 +1,22 @@
+/* Pulpo's Power Quests — boss widgets (boss.js) */
+.boss-label { background: var(--hot); color: #fff; }
+.goals { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.goals li { display: flex; gap: 12px; align-items: flex-start; background: #f3f9fd; border-radius: 16px; padding: 12px 14px; font-size: 18px; font-weight: 700; border: 3px solid transparent; transition: .3s; }
+.goals li .ic { font-size: 26px; line-height: 1; }
+.goals li .chk { margin-left: auto; font-size: 22px; flex: none; }
+.goals li.ok { border-color: var(--good); background: #ecfbf2; }
+.goals li small { display: block; font-size: 14px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+.stars-note { margin-top: 12px; font-weight: 800; color: #6b4300; background: #fff4d1; border-radius: 12px; padding: 10px 14px; }
+
+.boss-grid { display: grid; grid-template-columns: 1fr 300px; gap: 14px; align-items: start; }
+.boss-grid .panel h3 { margin: 0 0 8px; font-size: 20px; }
+.boss-grid .goals li { font-size: 15px; padding: 8px 10px; }
+.boss-grid .goals li .ic { font-size: 20px; }
+.boss-grid .sim-tools .ghost { color: var(--text); background: #eef5fb; }
+.trayb { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center; }
+.trayb strong { color: var(--on-bg-soft); margin-right: 4px; }
+.obj-btn { display: flex; align-items: center; gap: 6px; font: 800 15px var(--font-head); color: var(--text); background: #fff; border: 3px solid #d5e6f2; border-radius: 14px; padding: 4px 10px; cursor: pointer; }
+.obj-btn .e { font-size: 24px; }
+.obj-btn.on { border-color: var(--accent); background: #fff7d6; }
+.starbar { font-size: 26px; letter-spacing: 2px; }
+@media (max-width: 860px) { .boss-grid { grid-template-columns: 1fr; } }

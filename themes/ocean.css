@@ -1,0 +1,41 @@
+/* Theme "ocean" — Pulpo's Power Quests. A theme is only CSS: colours, fonts, page background, and the
+   look of the floating background effect (course.js → fx: "bubbles"). Copy this file to make a new theme. */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap");
+
+:root {
+  /* colours */
+  --bg-deep: #062038;
+  --bg: #0b3a5c;
+  --bg-light: #10557a;
+  --on-bg: #e8f6ff;
+  --accent: #f6b90b;
+  --accent-dark: #d99a00;
+  --cream: #f7e3a8;
+  --glow: #ffe46b;
+  --hot: #ff7a59;
+  --good: #5fd38d;
+  --red: #e23b3b;
+  --black: #23262b;
+  --card: #ffffff;
+  --text: #1d2b3a;
+  --muted: #5b6b7c;
+  --star: #f2a516;
+  --sky: #7cc8ff;
+  --on-bg-soft: #bfe3f7;
+  --on-bg-muted: #9cc1d8;
+  --bar-bg: rgba(6, 32, 56, .75);
+  --badge-bg: #0b3a5c;
+  --font-head: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, sans-serif;
+  --page-bg: radial-gradient(1200px 600px at 50% -10%, #1c7aa6 0%, transparent 60%),
+             linear-gradient(180deg, var(--bg-light) 0%, var(--bg) 40%, var(--bg-deep) 100%);
+}
+html { background: var(--bg-deep); }
+
+/* floating bubbles */
+.fx-bubbles span {
+  bottom: -40px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.35); background: rgba(255,255,255,.06);
+  animation: rise linear infinite;
+}
+@keyframes rise { to { transform: translate(var(--drift, 20px), -115vh); opacity: .1; } }

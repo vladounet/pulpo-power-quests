@@ -19,4 +19,4 @@ jobs:
       - name: Every language has every string
         run: node tools/check-i18n.js
       - name: JavaScript parses
-        run: for f in assets/*.js i18n/*/*.js tools/*.js; do node --check "$f" || exit 1; done
+        run: for f in core/*.js core/i18n/*.js characters/*/*.js courses/*/*.js courses/*/missions/*.js courses/*/widgets/*.js courses/*/i18n/*/*.js tools/*.js tools/voice/*.js; do [ -e "$f" ] || continue; node --check "$f" || exit 1; done

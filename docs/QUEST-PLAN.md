@@ -160,19 +160,11 @@ Left out on purpose: Joule's law heating (hot wire, not a good fit for this age)
 
 ## 6. Status & structure
 
-**Built (EN / FR / DE, native translations):** the Voltopia map, all of Zone 1: Missions 0–5 and the boss quest "The Lighthouse".
+**Built (EN / FR / DE, native translations, voice-over):** the Voltopia map, Zone 1 (Missions 0–4 and the boss "The Lighthouse") and Zone 2 (Missions 5–9 and the boss "Voltopia Traffic Light").
 
-```
-index.html                 Voltopia map (add new mission pages to PAGES)
-missions/mNN-*.html        one page per mission: scenes + mission logic
-assets/quest.js            i18n loader, Pulpo, speech bubbles, sound, progress, scenes, badge, checklist, mystery
-assets/circuit.js          interactive circuit board + brightness solver (series really is dimmer)
-assets/art.js              kit-part pictures, circuit symbols, symbol diagrams
-assets/drawpad.js          drawing pad with stamps + save as PNG
-assets/quest.css           shared look
-i18n/<lang>/common.js      shared strings (buttons, map, mission names)
-i18n/<lang>/mNN.js         each mission's story and text
-```
+Kit notes for Zone 2:
+- **Mission 6:** the kit has only **one** two-way switch, so the real build makes the second one by hand (a wire end touching one of two paper clips). On screen, both are real two-way switches.
+- **Mission 8:** the magnet (reed) switch is on the Mysterystone list only 🅼. Kits without it use the normal switch, taped so the opening lid presses it.
+- **Mission 9:** uses the kit's copper and zinc electrodes and its voltmeter (3 V range). One lemon gives about 0.9 V; a red LED needs about 2 V, so the on-screen LED lights from 2 lemons and the real one needs 2–4 lemons and a dark room. A bulb never lights from lemons (too little current), and that is the mystery.
 
-To add a language, copy `i18n/en/` to `i18n/<code>/`, translate the values and add the code to `LANGS` in `quest.js`. Anything left untranslated falls back to English.
-There's no build step. The most reliable way to run it is a tiny local server (`python3 -m http.server` in this folder, then open http://localhost:8000).
+Since the framework refactor, missions are data: `courses/electrikit/missions/<id>.js`, rendered by `mission.html?m=<id>`. See the README's Architecture section and CONTRIBUTING.md.

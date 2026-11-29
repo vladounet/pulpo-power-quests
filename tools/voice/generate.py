@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Pulpo's voice: generate expressive voice-over for every speech bubble, in every language.
+"""Character voices: generate expressive voice-over for every speech bubble of a course, in every language.
 
 Uses OmniVoice (k2-fsa/OmniVoice) from the local tts-omni setup. Run it with that project's Python:
 
     TTS_PY=/Users/orion/code/tools/tts-omni/python/.venv/bin/python
-    node tools/voice/extract-lines.js                      # 0. collect the lines (voice/lines/*.jsonl)
-    $TTS_PY tools/voice/generate.py design                 # 1. NATIVE candidate voices per language → voice/candidates/<lang>/base-*.wav
-         → listen, copy the best one per language to voice/refs/<lang>/base.wav (+ the .txt next to it)
+    node tools/voice/extract-lines.js electrikit           # 0. collect the course's lines (.work/voice/<course>/lines/*.jsonl)
+    $TTS_PY tools/voice/generate.py design                 # 1. NATIVE candidate voices per language → characters/<c>/voice/candidates/<lang>/base-*.wav
+         → listen, copy the best one per language to characters/<c>/voice/refs/<lang>/base.wav (+ the .txt next to it)
     $TTS_PY tools/voice/generate.py refs                   # 2. acted mood clips, cloned from each language's own base
-         → listen, copy the best of each to voice/refs/<lang>/<mood>.wav (+ .txt)
-    $TTS_PY tools/voice/generate.py lines --lang en,fr,de  # 3. all lines → audio/<lang>/<id>.mp3 + manifest.json
+         → listen, copy the best of each to characters/<c>/voice/refs/<lang>/<mood>.wav (+ .txt)
+    $TTS_PY tools/voice/generate.py lines --lang en,fr,de  # 3. all lines → courses/<course>/audio/<lang>/<id>.mp3 + manifest.json
+
+--course picks the course (default electrikit); its course.js names the character, whose voice pack
+(characters/<c>/voice/voice.json + refs/) is used. --character overrides it (for design/refs).
+The audio folder can be uploaded as-is to a CDN bucket: set voice.base in course.js to its URL.
 
 How emotion works: OmniVoice has no "emotion" knob. It copies the voice *and the way it's spoken*
 from a reference clip. So each mood gets its own acted reference (happy, wow, think, oops, proud),
@@ -26,12 +30,32 @@ import sys
 import time
 from pathlib import Path
 
+import re
+
 ROOT = Path(__file__).resolve().parents[2]
-CFG = json.loads((ROOT / "tools/voice/voice.json").read_text())
-VOICE = ROOT / "voice"
-REFS = VOICE / "refs"
-CANDS = VOICE / "candidates"
-AUDIO = ROOT / "audio"
+COURSE = CHAR = None
+CFG = {}
+VOICE = REFS = CANDS = AUDIO = LINES = TMP = None
+
+
+def setup(course, character=None):
+    """Point every path at the course and its character's voice pack."""
+    global COURSE, CHAR, CFG, VOICE, REFS, CANDS, AUDIO, LINES, TMP
+    cjs = ROOT / "courses" / course / "course.js"
+    if not cjs.exists():
+        sys.exit(f"No course at courses/{course}/")
+    m = re.search(r'character:\s*"([\w-]+)"', cjs.read_text())
+    COURSE, CHAR = course, character or (m and m.group(1))
+    if not CHAR:
+        sys.exit(f"courses/{course}/course.js names no character")
+    VOICE = ROOT / "characters" / CHAR / "voice"
+    CFG = json.loads((VOICE / "voice.json").read_text())
+    REFS, CANDS = VOICE / "refs", VOICE / "candidates"
+    AUDIO = ROOT / "courses" / course / "audio"
+    LINES = ROOT / ".work" / "voice" / course / "lines"
+    TMP = ROOT / ".work" / "voice" / ".tmp"
+
+
 LANG_NAMES = {"en": "English", "fr": "French", "de": "German"}
 
 _model = None
@@ -94,16 +118,16 @@ def cmd_design(args):
                 out.with_suffix(".txt").write_text(text)
                 lines.append(f"base-{k}: {ins}")
         (CANDS / lang / "candidates.txt").write_text("\n".join(lines) + "\n")
-        print(f"  {lang}: {k} candidates in voice/candidates/{lang}/base-*.wav (see candidates.txt)", flush=True)
-    print(f"\nFor each language, listen to voice/candidates/<lang>/base-*.wav and copy your favourite to "
-          f"voice/refs/<lang>/base.wav (+ .txt). Pick voices that feel like the same character. Styles: {instructs}.")
+        print(f"  {lang}: {k} candidates in characters/{CHAR}/voice/candidates/{lang}/base-*.wav (see candidates.txt)", flush=True)
+    print(f"\nFor each language, listen to characters/{CHAR}/voice/candidates/<lang>/base-*.wav and copy your favourite to "
+          f"characters/{CHAR}/voice/refs/<lang>/base.wav (+ .txt). Pick voices that feel like the same character. Styles: {instructs}.")
 
 
 # ---------- step 2: acted mood references per language ----------
 def base_prompt(lang):
     wav, txt = REFS / lang / "base.wav", REFS / lang / "base.txt"
     if not wav.exists():
-        sys.exit(f"voice/refs/{lang}/base.wav is missing: run `generate.py design --lang {lang}` and pick a "
+        sys.exit(f"{REFS.relative_to(ROOT)}/{lang}/base.wav is missing: run `generate.py design --lang {lang}` and pick a "
                  f"native {lang} base voice first. (Never borrow another language's voice: it brings its accent.)")
     return model().create_voice_clone_prompt(ref_audio=str(wav), ref_text=txt.read_text().strip() if txt.exists() else None)
 
@@ -121,8 +145,8 @@ def cmd_refs(args):
                 write_wav(out, audio)
                 out.with_suffix(".txt").write_text(text)
             print(f"  {lang}/{mood}: {args.n} takes", flush=True)
-    print("\nListen to voice/candidates/<lang>/<mood>-*.wav and copy the best take of each to "
-          "voice/refs/<lang>/<mood>.wav (with its .txt). Missing moods fall back to happy, then to base.")
+    print(f"\nListen to characters/{CHAR}/voice/candidates/<lang>/<mood>-*.wav and copy the best take of each to "
+          f"characters/{CHAR}/voice/refs/<lang>/<mood>.wav (with its .txt). Missing moods fall back to happy, then to base.")
 
 
 # ---------- step 3: all the lines ----------
@@ -137,17 +161,17 @@ def mood_prompts(lang):
                     cache[cand] = model().create_voice_clone_prompt(
                         ref_audio=str(cand), ref_text=txt.read_text().strip() if txt.exists() else None)
                 return cache[cand]
-        sys.exit(f"No reference voice for '{lang}': add voice/refs/{lang}/base.wav (run `design --lang {lang}`).")
+        sys.exit(f"No reference voice for '{lang}': add characters/{CHAR}/voice/refs/{lang}/base.wav (run `design --lang {lang}`).")
     return get
 
 
 def cmd_lines(args):
     bitrate = CFG["output"]["bitrate"]
-    tmp = VOICE / ".tmp"
+    tmp = TMP
     for lang in args.langs:
-        src = VOICE / "lines" / f"{lang}.jsonl"
+        src = LINES / f"{lang}.jsonl"
         if not src.exists():
-            sys.exit(f"{src} missing: run `node tools/voice/extract-lines.js` first.")
+            sys.exit(f"{src} missing: run `node tools/voice/extract-lines.js {COURSE}` first.")
         rows = [json.loads(l) for l in src.read_text().splitlines() if l.strip()]
         if args.only:
             rows = [r for r in rows if any(r["key"].startswith(p) for p in args.only)]
@@ -199,6 +223,8 @@ def cmd_lines(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--course", default="electrikit", help="course folder in courses/ (default electrikit)")
+    p.add_argument("--character", help="voice pack to use instead of the course's character")
     sub = p.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("design", help="step 1: candidate base voices")
     d.add_argument("--lang", default="en,fr,de")
@@ -215,6 +241,7 @@ def main():
     g.add_argument("--tags", action="store_true", help="prefix mood tags like [surprise-wa]")
     g.add_argument("--prune", action="store_true", help="delete audio for lines that no longer exist")
     a = p.parse_args()
+    setup(a.course, a.character)
     a.langs = [x.strip() for x in getattr(a, "lang", "en").split(",") if x.strip()]
     if getattr(a, "only", None):
         a.only = [x.strip() for x in a.only.split(",")]

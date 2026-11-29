@@ -17,6 +17,42 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
+# Voice clips are named after a hash of their text, so a clip never changes: cache it for a year.
+[[headers]]
+  for = "/courses/*/audio/*.mp3"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Old addresses (before the multi-course layout) keep working.
+[[redirects]]
+  from = "/missions/m00-treasure-chest.html"
+  to = "/courses/electrikit/mission.html?m=m00"
+  status = 301
+[[redirects]]
+  from = "/missions/m01-static-rod.html"
+  to = "/courses/electrikit/mission.html?m=m01"
+  status = 301
+[[redirects]]
+  from = "/missions/m02-first-light.html"
+  to = "/courses/electrikit/mission.html?m=m02"
+  status = 301
+[[redirects]]
+  from = "/missions/m03-secret-code.html"
+  to = "/courses/electrikit/mission.html?m=m03"
+  status = 301
+[[redirects]]
+  from = "/missions/m04-conductor-detective.html"
+  to = "/courses/electrikit/mission.html?m=m04"
+  status = 301
+[[redirects]]
+  from = "/missions/m05-conga-vs-octopus.html"
+  to = "/courses/electrikit/mission.html?m=m05"
+  status = 301
+[[redirects]]
+  from = "/missions/b1-lighthouse-boss.html"
+  to = "/courses/electrikit/mission.html?m=b1"
+  status = 301
+
 [[headers]]
   for = "/docs/*.jpg"
   [headers.values]

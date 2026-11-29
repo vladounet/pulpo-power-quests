@@ -47,26 +47,53 @@ Then open <http://localhost:8000>. To host it, any static host works. `netlify.t
 | 4 | **Conductor Detective** | Conductors vs insulators | ✅ |
 | 5 | **Conga Line vs Octopus Arms** | Series vs parallel circuits | ✅ |
 | 🏆 | **Boss: The Lighthouse** | Zone 1 finale: everything at once, no step-by-step help | ✅ |
-| 6–19 | Staircase switch, LEDs, buzzer alarm, lemon battery, meters, dimmer, solar, magnets, compass, electromagnet, bell, motor, generator | | planned |
+| 6 | **The Staircase Riddle** | Two-way switches: one lamp, two switches | ✅ |
+| 7 | **The One-Way Door** | LEDs are diodes: electricity goes one way only | ✅ |
+| 8 | **Treasure Chest Alarm** | Buzzer + magnet (reed) switch | ✅ |
+| 9 | **Lemon Power** | A battery is chemistry: build one from fruit | ✅ |
+| 🏆 | **Boss: Voltopia Traffic Light** | Zone 2 finale: red/green with a two-way switch and a night switch | ✅ |
+| 10–19 | Meters, dimmer, solar, magnets, compass, electromagnet, bell, motor, generator | | planned |
 
 The full plan is in [`docs/QUEST-PLAN.md`](docs/QUEST-PLAN.md): the kit inventory, the story, all 24 missions and the reasoning behind them.
 
 ## 🧪 What's inside
 
-- **A real circuit simulator.** Kids clip wires between knobs on parts that look like the kit's green modules. A small solver works out the actual current, so two bulbs in series really are dimmer, and unscrewing a bulb really breaks the loop. Short circuits make Pulpo squirt ink.
+- **A real circuit simulator.** Kids clip wires between knobs on parts that look like the kit's green modules: batteries, switches, two-way switches, bulbs, LEDs, buzzers and magnet switches. A small solver works out the actual current, so two bulbs in series really are dimmer, and unscrewing a bulb really breaks the loop. Short circuits make Pulpo squirt ink.
 - **Pulpo**, drawn in SVG, with moods (happy, wow, thinking, oops, proud), talking speech bubbles, and sounds made in the browser (no audio files).
-- **Pulpo's voice (optional):** expressive voice-over for every speech bubble in every language, generated locally with OmniVoice. Each language has its own native voice (no foreign accent), and each mood (happy, wow, think, oops, proud) uses its own acted reference clip. Pulpo reads each line aloud as you land on a page (switch it off with the AUTO button next to the speaker), with a 🔁 Replay button in every bubble. See [`tools/voice/`](tools/voice/README.md).
+- **Pulpo's voice (optional):** expressive voice-over for every speech bubble in every language, generated locally with OmniVoice. Each language has its own native voice (no foreign accent), and each mood (happy, wow, think, oops, proud) uses its own acted reference clip. Pulpo reads each line aloud as you land on a page (switch it off with the AUTO button next to the speaker), with a 🔁 Replay button in every bubble. The clips can live next to the site or on a CDN (`voice.base` in `course.js`). If they can't be found, everything works the same, just without voice. See [`tools/voice/`](tools/voice/README.md).
 - **A drawing pad** with kit-part and circuit-symbol stamps, saved as a PNG.
 - **Three languages**, with all text kept outside the code so translators never touch JavaScript.
 
 ```
-index.html               Voltopia map
-missions/mNN-*.html      one page per mission
-assets/                  shared engine: quest.js, circuit.js, art.js, drawpad.js, quest.css
-i18n/<lang>/*.js         all the text, one folder per language
-tools/check-i18n.js      checks that every language has every string
-docs/                    the mission plan and screenshots
+index.html                       redirects to the course (courses/electrikit/)
+core/                            the engine shared by every course (see Architecture)
+characters/pulpo/                Pulpo: drawing, moods, voice pack (voice.json + reference clips)
+themes/ocean.css                 colours, fonts, bubbles
+courses/electrikit/              this course
+  course.js                      settings: character, theme, languages, voice location, the map
+  index.html, mission.html       the map, and the page that plays any mission (?m=m06)
+  missions/<id>.js               each mission, described as data (+ its small mini-games)
+  widgets/                       circuit board, levels, boss quests, drawings
+  i18n/<lang>/                   all the text, one folder per language
+  audio/<lang>/                  voice clips + manifest.json
+tools/                           translation checker, voice generator
+docs/                            the mission plan and screenshots
 ```
+
+## 🏗️ Architecture
+
+Pulpo's Power Quests is the first course on a small engine that wonderfull.ch uses for more interactive courses (other guides, other topics). It has five layers, and each one can change without touching the others:
+
+| Layer | Where | What it is |
+|---|---|---|
+| **Core** | `core/` | Text in any language, the speech bubble, voice playback, steps (skip, resume), progress, sounds, drawing pad, badges, the map and the mission renderer. No character, no topic. |
+| **Characters** | `characters/<id>/` | A guide with five moods (happy, wow, think, oops, proud). Drawn in code like Pulpo, or one picture per mood. Plus a native voice per language. |
+| **Themes** | `themes/<id>.css` | Colours, fonts and the floating background effect. |
+| **Widgets** | `core/widgets/`, `courses/<id>/widgets/` | The mini-games. Every widget has the same shape: `mount(el, config, ctx)`. |
+| **Courses** | `courses/<id>/` | `course.js`, missions as data, text, drawings, audio. |
+
+A new course is a new folder in `courses/`: copy `course.js`, `index.html` and `mission.html`, pick a character and a theme, and write missions. Progress is saved per course; language, sound and voice settings are shared.
+
 
 ## 💛 Who's behind this
 

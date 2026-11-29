@@ -1,0 +1,27 @@
+/* Pulpo: idle animation, moods and reactions */
+.char-pulpo svg { width: 100%; height: auto; overflow: visible; display: block; }
+.char-pulpo .body-bob { animation: bob 3s ease-in-out infinite; transform-origin: 100px 120px; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+.char-pulpo .arm { transform-box: view-box; animation: wiggle 2.6s ease-in-out infinite; }
+@keyframes wiggle { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(var(--w, 6deg)); } }
+.char-pulpo .pupil { animation: look 6s ease-in-out infinite; }
+@keyframes look { 0%, 40%, 100% { transform: translate(0, 0); } 50%, 70% { transform: translate(2px, -1px); } 80% { transform: translate(-2px, 0); } }
+.char-pulpo .lid { transform-box: fill-box; transform-origin: center top; transform: scaleY(0); animation: blinklid 5s infinite; }
+@keyframes blinklid { 0%, 94%, 100% { transform: scaleY(0); } 96% { transform: scaleY(1); } }
+.char-pulpo .mood { display: none; }
+.char-pulpo[data-mood="happy"] .m-happy,
+.char-pulpo[data-mood="talk"] .m-talk,
+.char-pulpo[data-mood="wow"] .m-wow,
+.char-pulpo[data-mood="think"] .m-think,
+.char-pulpo[data-mood="oops"] .m-oops,
+.char-pulpo[data-mood="proud"] .m-proud { display: inline; }
+.char-pulpo[data-mood="talk"] .m-talk { animation: talk .25s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes talk { to { transform: scaleY(.4); } }
+.char-pulpo[data-mood="proud"] .body-bob, .char-pulpo.jump .body-bob { animation: jump .6s ease-in-out 3; }
+@keyframes jump { 50% { transform: translateY(-22px) rotate(-4deg); } }
+.char-pulpo .ink { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.char-pulpo.shock .ink { animation: ink 1.8s ease-out; }
+@keyframes ink { 0% { opacity: .95; transform: scale(.2); } 60% { opacity: .9; transform: scale(1.5); } 100% { opacity: 0; transform: scale(2.2); } }
+.char-pulpo.shock .body-bob { animation: shake .12s linear 8; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+

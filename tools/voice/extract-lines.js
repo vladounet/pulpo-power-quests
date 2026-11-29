@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-/* Extracts every line Pulpo speaks, for text-to-speech.
-   Output: voice/lines/<lang>.jsonl, one line per sentence bubble:
+/* Extracts every line the guide speaks in a course, for text-to-speech.
+   Output: .work/voice/<course>/lines/<lang>.jsonl, one line per sentence bubble:
      {"id": "...", "lang": "fr", "mood": "wow", "key": "m02.hook[0]", "text": "<original>", "say": "<cleaned for TTS>"}
    The id is a hash of language + original text (same function as Quest.voiceId in assets/quest.js),
    so changing a sentence automatically gives it a new id, and therefore a new recording.
-   Usage: node tools/voice/extract-lines.js            → writes all languages, prints counts */
+   Strings come from core/i18n/<lang>.js (shared) and courses/<course>/i18n/<lang>/*.js (the course wins).
+   Usage: node tools/voice/extract-lines.js [course]     → default course: electrikit; writes all languages */
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.resolve(__dirname, "..", "..");
@@ -21,12 +22,19 @@ function voiceId(lang, text) {
   return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
 }
 
+const course = process.argv[2] || "electrikit";
+const cdir = path.join(root, "courses", course);
+if (!fs.existsSync(path.join(cdir, "course.js"))) { console.error(`No course at courses/${course}/`); process.exit(1); }
 const dicts = {};
 function merge(t, s) { for (const k in s) { if (s[k] && typeof s[k] === "object" && !Array.isArray(s[k])) merge(t[k] = t[k] || {}, s[k]); else t[k] = s[k]; } }
-const sandbox = { Quest: { i18n: { add(lang, d) { merge(dicts[lang] = dicts[lang] || {}, d); } } } };
-for (const lang of fs.readdirSync(path.join(root, "i18n")))
-  for (const f of fs.readdirSync(path.join(root, "i18n", lang)).filter(f => f.endsWith(".js")))
-    vm.runInNewContext(fs.readFileSync(path.join(root, "i18n", lang, f), "utf8"), sandbox);
+const layers = { core: {}, course: {} };
+const sandbox = { Quest: { i18n: { add(lang, d, layer = "course") { merge(layers[layer][lang] = layers[layer][lang] || {}, d); } } } };
+for (const f of fs.readdirSync(path.join(root, "core", "i18n")).filter(f => f.endsWith(".js")))
+  vm.runInNewContext(fs.readFileSync(path.join(root, "core", "i18n", f), "utf8"), sandbox);
+for (const lang of fs.readdirSync(path.join(cdir, "i18n")))
+  for (const f of fs.readdirSync(path.join(cdir, "i18n", lang)).filter(f => f.endsWith(".js")))
+    vm.runInNewContext(fs.readFileSync(path.join(cdir, "i18n", lang, f), "utf8"), sandbox);
+for (const lang of Object.keys(layers.course)) { dicts[lang] = {}; merge(dicts[lang], layers.core[lang] || {}); merge(dicts[lang], layers.course[lang]); }
 
 /* Words for symbols, per language */
 const WORDS = {
@@ -70,7 +78,7 @@ function walk(node, key, out) {
   }
 }
 
-const outDir = path.join(root, "voice", "lines");
+const outDir = path.join(root, ".work", "voice", course, "lines");
 fs.mkdirSync(outDir, { recursive: true });
 for (const lang of Object.keys(dicts).sort()) {
   const items = [];
@@ -83,5 +91,5 @@ for (const lang of Object.keys(dicts).sort()) {
     rows.push(JSON.stringify({ id, lang, mood: it.mood, key: it.key, text: it.text, say: clean(it.text, lang) }));
   }
   fs.writeFileSync(path.join(outDir, `${lang}.jsonl`), rows.join("\n") + "\n");
-  console.log(`${lang}: ${rows.length} lines → voice/lines/${lang}.jsonl`);
+  console.log(`${lang}: ${rows.length} lines → .work/voice/${course}/lines/${lang}.jsonl`);
 }

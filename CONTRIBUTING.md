@@ -9,7 +9,7 @@ You don't need to be a programmer to help. Here are the most useful ways to cont
 | Report something broken or confusing | [Open a bug report](../../issues/new?template=bug.yml) |
 | Share how a child got on with a mission | [Open a feedback issue](../../issues/new?template=feedback.yml) |
 | Translate into my language | [Adding a language](#-adding-a-language) |
-| Fix a typo or improve a translation | Edit the file in `i18n/<lang>/` and open a pull request |
+| Fix a typo or improve a translation | Edit the file in `courses/electrikit/i18n/<lang>/` and open a pull request |
 | Build a new mission | [Adding a mission](#-adding-a-mission) |
 
 ## Running it locally
@@ -23,17 +23,18 @@ There's no build step and there are no dependencies.
 
 ## 🌍 Adding a language
 
-All the text lives in `i18n/<language-code>/`, one file per page:
-`common.js` (buttons, map, mission names) and `m02.js`, `m03.js`, ... (each mission's story).
+The text lives in two places:
+- `core/i18n/<code>.js`: shared buttons and navigation, used by every course.
+- `courses/electrikit/i18n/<code>/`: this course's text, with `common.js` (map, mission names, circuit parts) and `m02.js`, `m03.js`, ... (each mission's story).
 
-1. Copy the folder `i18n/en/` to `i18n/<code>/`, for example `i18n/es/`.
+1. Copy `core/i18n/en.js` to `core/i18n/<code>.js` and the folder `courses/electrikit/i18n/en/` to `courses/electrikit/i18n/<code>/`, for example `es`.
 2. In each file, change `Quest.i18n.add("en", ...)` to your code, for example `Quest.i18n.add("es", ...)`.
 3. Translate the **values** (the text in quotes). Don't change the **keys** (the names before the `:`).
    Keep these exactly as they are:
    - `{placeholders}` such as `{n}` or `{name}`,
    - HTML tags such as `<b>…</b>`, `<i>…</i>` and `<span class="red-dot"></span>`,
    - `mood: "..."` values (they choose Pulpo's face: `happy`, `wow`, `think`, `oops`, `proud`).
-4. Add your language to `LANGS` at the top of `assets/quest.js`, for example `es: "ES"`.
+4. Add your language to `languages` in `courses/electrikit/course.js`, for example `["en", "fr", "de", "es"]`.
 5. Run `node tools/check-i18n.js`. It tells you about anything missing.
 
 Anything you haven't translated yet shows in English, so a partial translation still works.
@@ -45,15 +46,29 @@ Anything you haven't translated yet shows in English, so a partial translation s
 
 ## 🧩 Adding a mission
 
-Each mission is one self-contained page in `missions/`, built from shared pieces:
+A mission is **data, not a page**: one file `courses/electrikit/missions/<id>.js` that lists its scenes, plus its text in `courses/electrikit/i18n/*/<id>.js`. The page `mission.html?m=<id>` builds everything else. See [Architecture](README.md#-architecture) for the layers.
 
-- `assets/quest.js`: `Quest.ready()` loads the text, `Guide.say()` makes Pulpo talk, `Flow` moves between scenes, plus `checklist()`, `mystery()`, `badgeSVG()`, `confetti()` and `Progress`.
-- `assets/circuit.js`: `CircuitBoard`, the interactive board. Parts are `battery`, `switch`, `bulb` and `clips` (test clips that hold an object with a resistance). `board.solve()` gives you bulb brightness, so you can check what the child built.
-- `assets/art.js`: kit-part pictures (`pic.*`), circuit symbols (`sym.*`) and `Art.diagram()` for symbol circuits.
-- `assets/drawpad.js`: the drawing pad.
+```js
+Quest.mission({
+  id: "m06", n: 6, uses: ["art", "circuit", "circuit-quest"],
+  scenes: [
+    { type: "story", art: "tower" },                       // says m06.hook
+    { type: "widget", id: "play", widget: "circuit-quest", config: { parts: [...], levels: [...] } },
+    { type: "build" },                                     // m06.build.{intro,steps,done}
+    { type: "mystery", opts: [["yes", "✅"], ["no", "✌️"]], correct: "yes" },
+    { type: "draw", stamps: ["sym.switch2", "sym.lamp"] },
+    { type: "badge" }
+  ],
+  hooks: { stairs(state, board, api) { /* api.win() or api.say(key) */ } }
+});
+```
 
-The easiest way to start is to copy a mission that's close to your idea (`m05-conga-vs-octopus.html` is a good template), plus its text files in `i18n/*/`.
-Then add your page to `PAGES` in `index.html`. The mission list and its reasoning are in [`docs/QUEST-PLAN.md`](docs/QUEST-PLAN.md).
+- **Scene types** (in `core/scenes.js`): `story`, `talk`, `cards`, `widget`, `build`, `mystery`, `draw`, `badge`. The comment at the top of each one lists the text keys it reads.
+- **Widgets** are the interactive parts. This course has `circuit-quest` (a circuit board with levels and goals), `boss` and `boss-brief` (no-help boss quests). Anything special goes in the mission's own `widgets: {}`, using the same `mount(el, config, ctx)` contract.
+- **The circuit board** (`courses/electrikit/widgets/circuit.js`) has `battery`, `switch`, `switch2` (two-way), `bulb` (optional `tint`), `led` (one-way), `buzzer`, `reed` (magnet switch) and `clips` (test clips holding an object). `board.solve()` works out real brightness, so you can check what the child built.
+- **Drawings**: `widgets/art.js` (`pic.*`, `sym.*`); a mission's own scenes go in its `art: {}`.
+
+The easiest way to start is to copy a mission that's close to your idea (`m07.js` or `m05.js` are good templates). Then add it to `zones` in `course.js`. The mission list and its reasoning are in [`docs/QUEST-PLAN.md`](docs/QUEST-PLAN.md).
 
 **Every mission follows the same loop**: story hook → Pulpo explains one idea → play it on screen → build it with the real kit → mystery (predict, test, explain) with a ★ reflection question → draw it → badge.
 

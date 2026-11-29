@@ -1,0 +1,35 @@
+/* Pulpo's Power Quests — circuit board widget (circuit.js, circuit-quest.js) */
+.sim-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.level-tag { font: 800 15px var(--font-head); background: var(--hot); color: #fff; border-radius: 999px; padding: 4px 12px; }
+.sim { background: #0a2740; border-radius: var(--radius); box-shadow: inset 0 0 0 3px rgba(255,255,255,.08), var(--shadow); padding: 6px; touch-action: manipulation; }
+.sim svg { width: 100%; height: auto; display: block; user-select: none; -webkit-user-select: none; }
+.sim-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sim-pair h3 { margin: 0 0 6px; font-size: 22px; }
+@media (max-width: 760px) { .sim-pair { grid-template-columns: 1fr; } }
+.term { cursor: pointer; }
+.term .hit { fill: transparent; }
+.term:hover .knob { filter: brightness(1.25); }
+.term .ring { opacity: 0; }
+.term.sel .ring { opacity: 1; animation: pulse 1s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.board-locked .term { cursor: default; }
+@keyframes pulse { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+.wire .hitw { stroke: transparent; stroke-width: 22; fill: none; }
+.wire.removable { cursor: pointer; }
+.wire.removable:hover .main { filter: brightness(1.3); stroke-dasharray: 10 6; }
+.flowline { fill: none; stroke: #fff7b0; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 2 18; animation: flow .6s linear infinite; pointer-events: none; }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+.lever { transition: transform .35s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: 0% 50%; }
+.lever.open { transform: rotate(-38deg); }
+.tappable { cursor: pointer; }
+.screw { transition: transform .4s cubic-bezier(.3,1.5,.5,1); transform-box: fill-box; transform-origin: 50% 100%; }
+.screw.loose { transform: translateY(-14px) rotate(-14deg); }
+.glass, .glow { transition: opacity .35s, fill .35s; }
+.tap-ring { animation: pulse 1.3s ease-out infinite; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+.sim-tools { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.sim-help { font-size: 16px; color: var(--on-bg-soft); margin: 8px 2px 0; }
+
+.buzz-body.buzzing { animation: buzzshake .08s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes buzzshake { 25% { transform: translate(-1.5px, .5px); } 75% { transform: translate(1.5px, -.5px); } }
+.lever2 { transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.magnet { transition: transform .45s cubic-bezier(.3,1.4,.5,1); }
+.dome { transition: fill .3s; }
