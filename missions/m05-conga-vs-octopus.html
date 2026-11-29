@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conga Line vs Octopus Arms · Mission 5</title>
+<link rel="stylesheet" href="../assets/quest.css">
+<style>
+  .hall svg { width: 100%; height: auto; display: block; }
+  .hall .lampg { fill: #3b4758; transition: fill .8s; }
+  .hall.lit .lampg { fill: #ffe46b; filter: drop-shadow(0 0 14px #ffe46b); }
+  .hall .floor rect { fill: #24456b; transition: fill .8s; }
+  .hall.lit .floor rect:nth-child(odd) { fill: #ff7a59; } .hall.lit .floor rect:nth-child(even) { fill: #7cc8ff; }
+  .hall.lit .dancer { animation: dance .6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center bottom; }
+  .hall.lit .dancer:nth-of-type(2) { animation-delay: .3s; }
+  @keyframes dance { from { transform: rotate(-10deg) translateY(0); } to { transform: rotate(10deg) translateY(-8px); } }
+  .sim-pair .note { color: #bfe3f7; font-weight: 700; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../index.html" data-i18n="nav.map" data-i18n-aria="nav.mapAria"></a>
+  <div class="title" id="top-title"></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div id="lang"></div>
+  <button class="icon-btn" id="sound" type="button"></button>
+</header>
+
+<main>
+  <section class="scene" id="s-hook">
+    <span class="scene-label" id="mission-label"></span>
+    <div class="hero">
+      <div>
+        <h1 data-i18n="missions.m05.title"></h1>
+        <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+      </div>
+      <div class="scene-art hall" id="hook-art"></div>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.ready"></button></div>
+  </section>
+
+  <section class="scene" id="s-compare">
+    <span class="scene-label" data-i18n="m05.compare.label"></span>
+    <h2 data-i18n="m05.compare.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="sim-pair">
+      <div><h3 data-i18n="m05.compare.series"></h3><p class="note" data-i18n="m05.compare.seriesNote"></p><div class="sim"><svg id="sim-series"></svg></div></div>
+      <div><h3 data-i18n="m05.compare.parallel"></h3><p class="note" data-i18n="m05.compare.parallelNote"></p><div class="sim"><svg id="sim-parallel"></svg></div></div>
+    </div>
+    <p class="sim-help" data-i18n="sim.helpBulb"></p>
+    <div class="continue-row"><span class="hint" id="compare-hint" data-i18n="m05.compare.progress"></span><button class="btn" data-next disabled data-i18n="btn.letsBuild"></button></div>
+  </section>
+
+  <section class="scene" id="s-play">
+    <span class="scene-label" data-i18n="label.play"></span>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="sim-head"><span class="level-tag" id="level-tag"></span><strong id="level-name"></strong></div>
+    <div class="sim"><svg id="sim"></svg></div>
+    <p class="sim-help" id="sim-help"></p>
+    <div class="sim-tools">
+      <button class="btn small ghost" id="sim-reset" type="button" data-i18n="btn.reset"></button>
+      <button class="btn small ghost" id="sim-hint" type="button" data-i18n="btn.hint"></button>
+      <button class="btn small" id="sim-level2" type="button" hidden data-i18n="btn.level2"></button>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.realKit"></button></div>
+  </section>
+
+  <section class="scene" id="s-build">
+    <span class="scene-label" data-i18n="label.build"></span>
+    <h2 data-i18n="build.title"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="panel">
+      <ul class="checklist" id="checklist"></ul>
+      <details class="trouble"><summary data-i18n="build.trouble"></summary><ul id="trouble"></ul></details>
+    </div>
+    <div class="continue-row"><button class="skip" type="button" id="build-skip" data-i18n="btn.skipKit"></button><button class="btn" data-next disabled data-i18n="btn.itWorks"></button></div>
+  </section>
+
+  <section class="scene" id="s-mystery">
+    <span class="scene-label" data-i18n="label.mystery"></span>
+    <h2 data-i18n="m05.mystery.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="panel">
+      <p class="lead" data-i18n="m05.mystery.q"></p>
+      <div class="opts"></div>
+      <div class="reveal test-step">
+        <p class="lead" data-i18n="m05.mystery.test"></p>
+        <button class="btn small show-me" type="button" data-i18n="btn.showMe"></button>
+      </div>
+      <div class="reveal answer">
+        <p class="lead" data-i18n="m05.mystery.answer"></p>
+        <div class="fact" data-i18n="m05.mystery.fact"></div>
+        <div class="star-moment"><span class="s">★</span><span data-i18n="m05.mystery.star"></span></div>
+      </div>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.drawTime"></button></div>
+  </section>
+
+  <section class="scene" id="s-draw">
+    <span class="scene-label" data-i18n="label.draw"></span>
+    <h2 data-i18n="m05.draw.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div id="pad"></div>
+    <div class="continue-row"><button class="skip" type="button" id="draw-skip" data-i18n="btn.skipDraw"></button><button class="btn" data-next disabled data-i18n="btn.finish"></button></div>
+  </section>
+
+  <section class="scene" id="s-badge">
+    <div class="badge-wrap">
+      <span class="scene-label" data-i18n="label.complete"></span>
+      <h1 data-i18n="m05.badge.h1"></h1>
+      <div id="badge"></div>
+      <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+      <div class="badge-row">
+        <a class="btn" href="../index.html" data-i18n="btn.backMap"></a>
+        <button class="btn ghost" type="button" onclick="location.reload()" data-i18n="btn.again"></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/quest.js"></script>
+<script src="../assets/art.js"></script>
+<script src="../assets/circuit.js"></script>
+<script src="../assets/drawpad.js"></script>
+<script>
+Quest.ready(["common", "m05"], { title: "m05.pageTitle" }).then(() => {
+  "use strict";
+  const { t, Pulpo, Sfx, Progress, Flow, confetti, badgeSVG } = Quest;
+  const guides = Quest.guidesFor();
+  const LIT = CircuitBoard.LIT;
+  document.getElementById("top-title").textContent = `${t("label.mission", { n: 5 })} · ${t("missions.m05.title")}`;
+  document.getElementById("mission-label").textContent = t("label.mission", { n: 5 });
+
+  /* ---------- ART ---------- */
+  const hallSVG = () => `<svg viewBox="0 0 400 300" role="img">
+      <rect width="400" height="300" rx="18" fill="#0b2c47"/>
+      <path d="M60 230 V120 Q200 30 340 120 V230Z" fill="#c4577a"/>
+      <path d="M90 230 V130 Q200 60 310 130 V230Z" fill="#7a2f4c"/>
+      <g class="floor">${Array.from({ length: 8 }, (_, i) => `<rect x="${90 + i * 27.5}" y="200" width="27.5" height="30"/>`).join("")}</g>
+      <line x1="130" y1="84" x2="130" y2="118" stroke="#9aa3ad" stroke-width="3"/><circle class="lampg" cx="130" cy="128" r="14"/>
+      <line x1="270" y1="84" x2="270" y2="118" stroke="#9aa3ad" stroke-width="3"/><circle class="lampg" cx="270" cy="128" r="14"/>
+      <g class="dancer"><path d="M150 198 q16 -14 32 0 q-16 14 -32 0z M182 198 l10 -8 v16z" fill="#ff9a59"/></g>
+      <g class="dancer"><path d="M222 198 q16 -14 32 0 q-16 14 -32 0z M222 198 l-10 -8 v16z" fill="#7cc8ff"/></g>
+      <path d="M0 250 Q80 232 160 246 T400 242 V300 H0Z" fill="#c9a86a"/>
+      <path d="M30 300 Q22 250 36 215 Q46 252 40 300Z M360 300 Q370 245 352 210 Q344 255 350 300Z" fill="#2f8f5b"/>
+    </svg>`;
+  document.getElementById("hook-art").innerHTML = hallSVG();
+  const enterHook = () => guides["s-hook"].say(t("m05.hook")).then(() => flow.unlock("s-hook"));
+
+  const PARTS = () => [
+    { id: "B", type: "battery", x: 40, y: 300, cells: 2 },
+    { id: "L1", type: "bulb", x: 330, y: 170, removable: true },
+    { id: "L2", type: "bulb", x: 580, y: 170, removable: true }
+  ];
+  const SERIES = [["B.p", "L1.a", true], ["L1.b", "L2.a", true], ["L2.b", "B.n", true]];
+  const PARALLEL = [["B.p", "L1.a", true], ["B.p", "L2.a", true], ["L1.b", "B.n", true], ["L2.b", "B.n", true]];
+
+  /* ---------- COMPARE ---------- */
+  const cg = guides["s-compare"];
+  let seenSeries = false, seenParallel = false;
+  function compareDone() {
+    if (seenSeries && seenParallel) { flow.unlock("s-compare"); document.getElementById("compare-hint").textContent = "★"; setTimeout(() => cg.say(t("m05.compare.done")), 2600); }
+  }
+  const series = new CircuitBoard(document.getElementById("sim-series"), {
+    editable: false, parts: PARTS(),
+    onChange(s, why) {
+      if (why !== "bulb") return;
+      const loose = series.loose.L1 || series.loose.L2;
+      if (loose && !seenSeries) { seenSeries = true; cg.say(t("m05.compare.seriesOff")); compareDone(); }
+    }
+  });
+  const parallel = new CircuitBoard(document.getElementById("sim-parallel"), {
+    editable: false, parts: PARTS(),
+    onChange(s, why) {
+      if (why !== "bulb") return;
+      const oneLoose = parallel.loose.L1 !== parallel.loose.L2;
+      if (oneLoose && !seenParallel && s.maxB > LIT) { seenParallel = true; cg.say(t("m05.compare.parallelOff")); compareDone(); }
+    }
+  });
+  series.load({ wires: SERIES });
+  parallel.load({ wires: PARALLEL });
+  const enterCompare = () => cg.say(t("m05.compare.intro"));
+
+  /* ---------- PLAY ---------- */
+  document.getElementById("sim-help").textContent = `${t("sim.help")} ${t("sim.helpBulb")}`;
+  const simGuide = guides["s-play"];
+  let level = 1, levelDone = false, lastMsg = "";
+  const say = (key, line) => { if (key === lastMsg) return; lastMsg = key; simGuide.say(line); };
+  const board = new CircuitBoard(document.getElementById("sim"), {
+    parts: PARTS(),
+    onChange(s, reason) {
+      if (reason === "load") return;
+      lastMsg = reason === "bulb" ? lastMsg : "";
+      if (s.short) { Pulpo.ink(simGuide.pulpoEl); say("short", t("sim.short")); return; }
+      if (levelDone) return;
+      const b1 = s.bulbs.L1, b2 = s.bulbs.L2;
+      const on1 = b1 > LIT, on2 = b2 > LIT;
+      if (!on1 && !on2) { if ((s.find("L1.a") === s.find("L1.b") || s.find("L2.a") === s.find("L2.b")) && board.wires.length > 1) say("bypass", t("sim.bypass")); return; }
+      if (on1 !== on2) { if (!board.loose.L1 && !board.loose.L2) say("one", t("m05.play.oneBulb")); return; }
+      const bright = b1 > .9 && b2 > .9, dim = b1 < .5 && b2 < .5;
+      if (level === 1) {
+        if (dim) { levelDone = true; Sfx.ding(); Pulpo.jump(simGuide.pulpoEl); say("l1win", t("m05.play.l1win")); document.getElementById("sim-level2").hidden = false; }
+        else if (bright) say("wrongP", t("m05.play.wrongParallel"));
+      } else {
+        if (bright) { levelDone = true; Sfx.win(); Pulpo.jump(simGuide.pulpoEl); say("l2win", t("m05.play.l2win")); flow.unlock("s-play"); }
+        else if (dim) say("wrongS", t("m05.play.wrongSeries"));
+      }
+    }
+  });
+  function startLevel(n) {
+    level = n; levelDone = false; lastMsg = "";
+    document.getElementById("sim-level2").hidden = true;
+    document.getElementById("level-tag").textContent = t("sim.level", { n, m: 2 });
+    document.getElementById("level-name").textContent = t(n === 1 ? "m05.play.l1name" : "m05.play.l2name");
+    board.load({ wires: [] });
+    simGuide.say(t(n === 1 ? "m05.play.l1intro" : "m05.play.l2intro"));
+  }
+  document.getElementById("sim-level2").onclick = () => { Sfx.click(); startLevel(2); };
+  document.getElementById("sim-reset").onclick = () => { Sfx.click(); startLevel(level); };
+  document.getElementById("sim-hint").onclick = () => { Sfx.click(); lastMsg = "hint"; simGuide.say(t(level === 1 ? "m05.play.hint1" : "m05.play.hint2")); };
+  let simStarted = false;
+  const enterPlay = () => { if (!simStarted) { simStarted = true; startLevel(1); } };
+
+  /* ---------- BUILD ---------- */
+  document.getElementById("trouble").innerHTML = t("build.troubleList").map(x => `<li>${x}</li>`).join("");
+  Quest.checklist(document.getElementById("checklist"), t("m05.build.steps"), () => {
+    flow.unlock("s-build"); Sfx.ding(); Pulpo.jump(guides["s-build"].pulpoEl); guides["s-build"].say(t("m05.build.done"));
+  });
+  document.getElementById("build-skip").onclick = () => { flow.unlock("s-build"); flow.next(); };
+  const enterBuild = () => guides["s-build"].say([t("m05.build.intro"), t("build.safety")]);
+
+  /* ---------- MYSTERY ---------- */
+  Quest.mystery({
+    scene: document.getElementById("s-mystery"), prefix: "m05.mystery", guide: guides["s-mystery"],
+    opts: [["series", "🐛"], ["parallel", "🐙"], ["magic", "🪄"]], correct: "parallel",
+    onDone: () => flow.unlock("s-mystery")
+  });
+  const enterMystery = () => guides["s-mystery"].say(t("m05.mystery.intro"));
+
+  /* ---------- DRAW ---------- */
+  new DrawPad(document.getElementById("pad"), {
+    stamps: ["pic.battery", "pic.bulb", "sym.battery", "sym.lamp", "pic.arrow"],
+    checklist: t("m05.draw.check"), file: t("m05.draw.file"),
+    caption: t("draw.caption", { mission: `${t("label.mission", { n: 5 })} · ${t("missions.m05.title")}` }),
+    onProgress(n) { if (n === 8) { flow.unlock("s-draw"); guides["s-draw"].say(t("m05.draw.nice")); } }
+  });
+  document.getElementById("draw-skip").onclick = () => { flow.unlock("s-draw"); flow.next(); };
+  const enterDraw = () => guides["s-draw"].say(t("m05.draw.intro"));
+
+  /* ---------- BADGE ---------- */
+  function enterBadge() {
+    Progress.complete("m05");
+    const inner = `<circle cx="95" cy="108" r="20" fill="#ffe46b"/><circle cx="145" cy="108" r="20" fill="#ffe46b"/>
+      <path d="M85 132 h20 M135 132 h20" stroke="#c3cbd3" stroke-width="8"/><path d="M60 160 Q120 140 180 160" stroke="#ff7a59" stroke-width="6" fill="none"/>`;
+    document.getElementById("badge").innerHTML = badgeSVG(inner, t("m05.badge.name"), "#c4577a") +
+      `<div class="hall lit" style="max-width:420px;margin:18px auto 0">${hallSVG()}</div>`;
+    Sfx.win(); confetti();
+    guides["s-badge"].say(t("m05.badge.lines"));
+  }
+
+  const flow = new Flow(document.querySelectorAll(".scene"), document.getElementById("dots"), {
+    "s-hook": enterHook, "s-compare": enterCompare, "s-play": enterPlay,
+    "s-build": enterBuild, "s-mystery": enterMystery, "s-draw": enterDraw, "s-badge": enterBadge
+  });
+  flow.go(0);
+});
+</script>
+</body>
+</html>

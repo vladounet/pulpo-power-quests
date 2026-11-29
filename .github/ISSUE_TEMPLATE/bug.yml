@@ -1,0 +1,27 @@
+name: 🐛 Something's broken
+description: A mission doesn't work, looks wrong, or says something confusing.
+labels: [bug]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Which mission and screen?
+      placeholder: "Mission 3 · Play it, level 2"
+    validations:
+      required: true
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Language
+      options: [English, Français, Deutsch, Other]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: "iPad, Safari"

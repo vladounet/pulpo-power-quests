@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Light · Mission 2</title>
+<link rel="stylesheet" href="../assets/quest.css">
+<style>
+  .beam { opacity: 0; transition: opacity 1s; }
+  .lit .beam { opacity: 1; animation: sweep 4s ease-in-out infinite; transform-origin: 150px 92px; }
+  @keyframes sweep { 50% { transform: rotate(10deg); } }
+  .lamp { fill: #3b4758; transition: fill .6s; }
+  .lit .lamp { fill: #ffe46b; filter: drop-shadow(0 0 12px #ffe46b); }
+  .fishy { animation: swim 9s linear infinite; }
+  @keyframes swim { from { transform: translateX(-80px); } to { transform: translateX(420px); } }
+  .bonk { animation: bonk 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes bonk { 0%, 100% { transform: translateX(0); } 45% { transform: translateX(14px); } 55% { transform: translateX(10px) rotate(-12deg); } }
+
+  .loop-wrap { max-width: 640px; margin: 0 auto; }
+  .loop-wrap svg { width: 100%; height: auto; display: block; }
+  .gap-piece { cursor: pointer; transition: transform .45s cubic-bezier(.3,1.5,.5,1); transform-box: view-box; transform-origin: 100px 135px; }
+  .gap-piece.open { transform: rotate(-55deg); }
+  .bulb-glass, .glow-halo { transition: fill .4s, opacity .4s; }
+
+  .wobble-bulb { width: 180px; margin: 0 auto; display: block; }
+  .wobble-bulb.go .screw2 { animation: unscrew 1.6s ease-in-out forwards; transform-box: fill-box; transform-origin: center bottom; }
+  @keyframes unscrew { 30% { transform: rotate(-8deg) translateY(-2px); } 60% { transform: rotate(8deg) translateY(-5px); } 100% { transform: rotate(-4deg) translateY(-8px); } }
+  .wobble-bulb .glass2 { transition: fill .3s 1.2s; }
+  .wobble-bulb.go .glass2 { fill: #dfe7ee; }
+  .wobble-bulb .halo { transition: opacity .3s 1.2s; }
+  .wobble-bulb.go .halo { opacity: 0; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../index.html" data-i18n="nav.map" data-i18n-aria="nav.mapAria">◂ Map</a>
+  <div class="title" id="top-title"></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div id="lang"></div>
+  <button class="icon-btn" id="sound" type="button"></button>
+</header>
+
+<main>
+  <!-- 1. HOOK -->
+  <section class="scene" id="s-hook">
+    <span class="scene-label" id="mission-label"></span>
+    <div class="hero">
+      <div>
+        <h1 data-i18n="missions.m02.title"></h1>
+        <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+      </div>
+      <div class="scene-art" id="hook-art"></div>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.ready"></button></div>
+  </section>
+
+  <!-- 2. THE LOOP -->
+  <section class="scene" id="s-loop">
+    <span class="scene-label" data-i18n="m02.loop.label"></span>
+    <h2 data-i18n="m02.loop.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="loop-wrap panel" id="loop-art"></div>
+    <div class="continue-row"><span class="hint" id="loop-hint" data-i18n="m02.loop.hint"></span><button class="btn" data-next disabled data-i18n="btn.gotIt"></button></div>
+  </section>
+
+  <!-- 3. THE POWER CREW -->
+  <section class="scene" id="s-parts">
+    <span class="scene-label" data-i18n="m02.parts.label"></span>
+    <h2 data-i18n="m02.parts.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="cards" id="cards"></div>
+    <div class="continue-row"><span class="hint" id="cards-hint" data-i18n="m02.parts.flipAll"></span><button class="btn" data-next disabled data-i18n="btn.letsBuild"></button></div>
+  </section>
+
+  <!-- 4. PLAY IT -->
+  <section class="scene" id="s-play">
+    <span class="scene-label" data-i18n="label.play"></span>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="sim-head"><span class="level-tag" id="level-tag"></span><strong id="level-name"></strong></div>
+    <div class="sim"><svg id="sim"></svg></div>
+    <p class="sim-help" id="sim-help"></p>
+    <div class="sim-tools">
+      <button class="btn small ghost" id="sim-reset" type="button" data-i18n="btn.reset"></button>
+      <button class="btn small ghost" id="sim-hint" type="button" data-i18n="btn.hint"></button>
+      <button class="btn small" id="sim-level2" type="button" hidden data-i18n="btn.level2"></button>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.realKit"></button></div>
+  </section>
+
+  <!-- 5. BUILD IT -->
+  <section class="scene" id="s-build">
+    <span class="scene-label" data-i18n="label.build"></span>
+    <h2 data-i18n="build.title"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="build-grid">
+      <div class="panel">
+        <ul class="checklist" id="checklist"></ul>
+        <details class="trouble"><summary data-i18n="build.trouble"></summary><ul id="trouble"></ul></details>
+      </div>
+      <div class="panel mini" id="build-mini"></div>
+    </div>
+    <div class="continue-row"><button class="skip" type="button" id="build-skip" data-i18n="btn.skipKit"></button><button class="btn" data-next disabled data-i18n="btn.itWorks"></button></div>
+  </section>
+
+  <!-- 6. MYSTERY -->
+  <section class="scene" id="s-mystery">
+    <span class="scene-label" data-i18n="label.mystery"></span>
+    <h2 data-i18n="m02.mystery.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="panel">
+      <p class="lead" data-i18n="m02.mystery.q"></p>
+      <div class="opts" id="opts"></div>
+      <div class="reveal" id="test-step">
+        <p class="lead" data-i18n="m02.mystery.test"></p>
+        <button class="btn small" id="show-me" type="button" data-i18n="btn.showMe"></button>
+      </div>
+      <div class="reveal" id="answer">
+        <div id="wobble"></div>
+        <p class="lead" data-i18n="m02.mystery.answer"></p>
+        <div class="fact" data-i18n="m02.mystery.fact"></div>
+        <div class="star-moment"><span class="s">★</span><span data-i18n="m02.mystery.star"></span></div>
+      </div>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.drawTime"></button></div>
+  </section>
+
+  <!-- 7. DRAW IT -->
+  <section class="scene" id="s-draw">
+    <span class="scene-label" data-i18n="label.draw"></span>
+    <h2 data-i18n="m02.draw.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div id="pad"></div>
+    <div class="continue-row"><button class="skip" type="button" id="draw-skip" data-i18n="btn.skipDraw"></button><button class="btn" data-next disabled data-i18n="btn.finish"></button></div>
+  </section>
+
+  <!-- 8. BADGE -->
+  <section class="scene" id="s-badge">
+    <div class="badge-wrap">
+      <span class="scene-label" data-i18n="label.complete"></span>
+      <h1 data-i18n="m02.badge.h1"></h1>
+      <div id="badge"></div>
+      <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+      <div class="badge-row">
+        <a class="btn" href="../index.html" data-i18n="btn.backMap"></a>
+        <button class="btn ghost" type="button" onclick="location.reload()" data-i18n="btn.again"></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/quest.js"></script>
+<script src="../assets/art.js"></script>
+<script src="../assets/circuit.js"></script>
+<script src="../assets/drawpad.js"></script>
+<script>
+Quest.ready(["common", "m02"], { title: "m02.pageTitle" }).then(() => {
+  "use strict";
+  const { t, Pulpo, Sfx, Progress, Flow, confetti, badgeSVG } = Quest;
+  const M = "m02";
+  const guides = Quest.guidesFor();
+  document.getElementById("top-title").textContent = `${t("label.mission", { n: 2 })} · ${t("missions.m02.title")}`;
+  document.getElementById("mission-label").textContent = t("label.mission", { n: 2 });
+
+  /* ================= ART ================= */
+  let artId = 0;
+  function lighthouseSVG(lit) {
+    const id = "lh" + (++artId); // unique ids: a duplicate inside a hidden scene renders as nothing
+    return `<svg viewBox="0 0 400 300" class="${lit ? "lit" : ""}" role="img" aria-label="${t(lit ? "m02.art.lit" : "m02.art.dark")}">
+      <defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lit ? "#16608a" : "#0b2c47"}"/><stop offset="1" stop-color="#061a2c"/></linearGradient>
+      <radialGradient id="${id}b"><stop offset="0" stop-color="#fff3a0" stop-opacity=".9"/><stop offset="1" stop-color="#fff3a0" stop-opacity="0"/></radialGradient></defs>
+      <rect width="400" height="300" rx="18" fill="url(#${id}s)"/>
+      <g class="beam"><path d="M150 92 L400 30 L400 160 Z" fill="url(#${id}b)"/><path d="M150 92 L-40 40 L-40 150 Z" fill="url(#${id}b)" opacity=".6"/></g>
+      <path d="M0 260 Q60 220 120 245 T260 240 T400 250 V300 H0Z" fill="#c9a86a"/>
+      <path d="M90 262 Q110 200 150 210 Q200 200 215 262Z" fill="#5b6470"/>
+      <path d="M130 215 L138 110 H162 L170 215Z" fill="#f2f2f2"/>
+      <path d="M133 180 H167 L165 160 H135Z M136 140 H164 L163 122 H137Z" fill="#e3463b"/>
+      <rect x="134" y="98" width="32" height="12" fill="#2d3540"/>
+      <rect class="lamp" x="139" y="80" width="22" height="18" rx="4"/>
+      <path d="M134 80 L150 66 L166 80Z" fill="#e3463b"/>
+      <path d="M40 300 Q30 250 45 210 Q55 250 50 300Z M320 300 Q330 240 312 200 Q300 250 310 300Z M345 300 Q355 260 340 230 Q335 265 335 300Z" fill="#2f8f5b"/>
+      ${lit ? `<g class="fishy"><path d="M20 140 q14 -10 28 0 q-14 10 -28 0z M48 140 l10 -7 v14z" fill="#ff9a59"/></g>`
+            : `<g class="bonk"><path d="M60 225 q14 -10 28 0 q-14 10 -28 0z M60 225 l-10 -7 v14z" fill="#8aa0b4"/><circle cx="82" cy="223" r="2" fill="#111"/></g>
+               <text x="96" y="205" font-family="Baloo 2, sans-serif" font-weight="800" font-size="16" fill="#ffd166">${t("m02.art.bonk")}</text>`}
+    </svg>`;
+  }
+
+  /* ================= HOOK ================= */
+  document.getElementById("hook-art").innerHTML = lighthouseSVG(false);
+  const enterHook = () => guides["s-hook"].say(t("m02.hook")).then(() => flow.unlock("s-hook"));
+
+  /* ================= LOOP ================= */
+  document.getElementById("loop-art").innerHTML = `
+  <svg viewBox="0 0 600 300" role="img">
+    <defs><radialGradient id="halo"><stop offset="0" stop-color="#ffe46b" stop-opacity=".9"/><stop offset="1" stop-color="#ffe46b" stop-opacity="0"/></radialGradient></defs>
+    <path id="loopPath" d="M140 250 H460 Q500 250 500 210 V90 Q500 50 460 50 H140 Q100 50 100 90 V210 Q100 250 140 250 Z" fill="none" stroke="#8a5a2b" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M140 250 H460 Q500 250 500 210 V90 Q500 50 460 50 H140 Q100 50 100 90 V210 Q100 250 140 250 Z" fill="none" stroke="#d98b3a" stroke-width="8"/>
+    <rect x="88" y="112" width="24" height="46" fill="#fff"/>
+    <g class="gap-piece open" id="gapPiece" role="button" tabindex="0" aria-label="${t("m02.loop.gapAria")}">
+      <line x1="100" y1="112" x2="100" y2="158" stroke="#d98b3a" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="100" cy="112" r="7" fill="#9aa3ad"/><circle cx="100" cy="158" r="7" fill="#9aa3ad"/>
+      <circle cx="100" cy="135" r="34" fill="transparent"/>
+    </g>
+    <circle class="tap-ring" id="tapRing" cx="100" cy="135" r="30" fill="none" stroke="#ffe46b" stroke-width="4"/>
+    <g id="electrons"></g>
+    <circle class="glow-halo" id="loopHalo" cx="300" cy="50" r="90" fill="url(#halo)" opacity="0"/>
+    <path d="M286 62 h28 v16 h-28z" fill="#9aa3ad"/>
+    <circle class="bulb-glass" id="loopGlass" cx="300" cy="36" r="26" fill="#e6edf3" stroke="#9aa3ad" stroke-width="3"/>
+    <path d="M290 50 q5 -18 10 -6 q5 -18 10 6" fill="none" stroke="#7a6a50" stroke-width="2"/>
+    <g transform="translate(240 232)">
+      <rect width="120" height="38" rx="8" fill="#2d3540"/><rect width="56" height="38" rx="8" fill="#f6b90b"/>
+      <rect x="120" y="12" width="8" height="14" rx="2" fill="#9aa3ad"/>
+      <text x="100" y="26" fill="#fff" font-family="Baloo 2, sans-serif" font-weight="800" font-size="20">+</text>
+      <text x="16" y="27" fill="#2d3540" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22">−</text>
+    </g>
+    <text x="300" y="296" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="15" fill="#5b6b7c">${t("m02.loop.battery")}</text>
+    <text x="44" y="140" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="15" fill="#c0392b" id="gapLabel">${t("m02.loop.gap")}</text>
+  </svg>`;
+  const loopPath = document.getElementById("loopPath");
+  const total = loopPath.getTotalLength();
+  const N = 18, dots = [];
+  for (let i = 0; i < N; i++) {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("r", "6"); c.setAttribute("fill", "#3fa9f5"); c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", "2");
+    document.getElementById("electrons").appendChild(c); dots.push(c);
+  }
+  let loopClosed = false, offset = 0, loopRaf = null, loopLearned = false;
+  function drawDots() {
+    dots.forEach((c, i) => {
+      const p = loopPath.getPointAtLength(((i / N) * total + offset) % total);
+      c.setAttribute("cx", p.x); c.setAttribute("cy", p.y);
+      c.style.opacity = !loopClosed && p.x < 110 && p.y > 104 && p.y < 166 ? 0 : 1; // nothing sits in the gap
+    });
+  }
+  function loopTick() { if (loopClosed) offset = (offset + 1.6) % total; drawDots(); loopRaf = requestAnimationFrame(loopTick); }
+  drawDots();
+  const gapPiece = document.getElementById("gapPiece");
+  function toggleGap() {
+    loopClosed = !loopClosed;
+    gapPiece.classList.toggle("open", !loopClosed);
+    document.getElementById("tapRing").style.display = "none";
+    document.getElementById("gapLabel").style.opacity = loopClosed ? 0 : 1;
+    document.getElementById("loopHalo").setAttribute("opacity", loopClosed ? 1 : 0);
+    document.getElementById("loopGlass").setAttribute("fill", loopClosed ? "#ffe46b" : "#e6edf3");
+    const g = guides["s-loop"];
+    if (loopClosed) {
+      Sfx.ding();
+      if (!loopLearned) { loopLearned = true; g.say(t("m02.loop.learned")); }
+      else g.say(t("m02.loop.again"));
+    } else {
+      Sfx.snap();
+      if (loopLearned) {
+        g.say(t("m02.loop.stopped"));
+        flow.unlock("s-loop");
+        document.getElementById("loop-hint").textContent = t("m02.loop.found");
+      }
+    }
+  }
+  gapPiece.addEventListener("click", toggleGap);
+  gapPiece.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleGap(); } });
+  const enterLoop = () => { if (!loopRaf) loopTick(); guides["s-loop"].say(t("m02.loop.intro")); };
+
+  /* ================= PARTS ================= */
+  const PARTS = [["battery", "pic.battery"], ["wire", "pic.wire"], ["bulb", "pic.bulb"], ["switch", "pic.switch"]];
+  const flipped = new Set();
+  document.getElementById("cards").innerHTML = PARTS.map(([id, art]) => {
+    const c = t(`m02.parts.cards.${id}`);
+    return `<button class="card" type="button" data-id="${id}">
+      <div class="inner">
+        <div class="face front">${Art.svg(art)}<h3>${c.name}</h3><small>“${c.nick}” · ${t("m02.parts.tap")}</small></div>
+        <div class="face back"><h3>${c.nick}</h3><div>${c.back}</div></div>
+      </div></button>`;
+  }).join("");
+  document.getElementById("cards").addEventListener("click", e => {
+    const c = e.target.closest(".card"); if (!c) return;
+    c.classList.toggle("flipped"); Sfx.pop();
+    if (flipped.has(c.dataset.id)) return;
+    flipped.add(c.dataset.id);
+    document.getElementById("cards-hint").textContent = flipped.size < 4 ? t("m02.parts.flipped", { n: flipped.size }) : t("m02.parts.done");
+    if (flipped.size === 4) { flow.unlock("s-parts"); guides["s-parts"].say(t("m02.parts.allMet")); }
+  });
+  const enterParts = () => guides["s-parts"].say(t("m02.parts.intro"));
+
+  /* ================= PLAY (simulator) ================= */
+  document.getElementById("sim-help").textContent = `${t("sim.help")} ${t("sim.helpSwitch")}`;
+  const simGuide = guides["s-play"];
+  let level = 1, levelDone = false, lastMsg = "";
+  const say = (key, line) => { if (key === lastMsg) return; lastMsg = key; simGuide.say(line); };
+  const lit = s => s.bulbs.L > CircuitBoard.LIT;
+
+  const board = new CircuitBoard(document.getElementById("sim"), {
+    parts: [
+      { id: "B", type: "battery", x: 40, y: 262 },
+      { id: "S", type: "switch", x: 310, y: 54 },
+      { id: "L", type: "bulb", x: 560, y: 262 }
+    ],
+    onChange(s, reason) {
+      if (reason === "load") return;
+      if (reason !== "switch") lastMsg = "";
+      if (s.short) { Pulpo.ink(simGuide.pulpoEl); say("short", t("sim.short")); return; }
+      if (levelDone) return;
+      if (lit(s) && level === 1) {
+        levelDone = true; Sfx.ding(); Pulpo.jump(simGuide.pulpoEl);
+        say("l1win", t("m02.play.l1win"));
+        document.getElementById("sim-level2").hidden = false;
+        return;
+      }
+      if (lit(s) && level === 2) {
+        if (lit(board.solve({ switches: { S: false } }))) { say("noswitch", t("m02.play.noswitch")); return; }
+        levelDone = true; Sfx.win(); Pulpo.jump(simGuide.pulpoEl);
+        say("l2win", t("m02.play.l2win"));
+        flow.unlock("s-play");
+        return;
+      }
+      if (!board.switches.S && lit(board.solve({ switches: { S: true } }))) { say("closeit", t("m02.play.closeit")); return; }
+      if (s.find("L.a") === s.find("L.b") && board.wires.length) { say("bypass", t("m02.play.bypass")); return; }
+      if (level === 2 && board.wires.length) {
+        const n = board.wires.length;
+        say("w" + n, n < 3 ? t("m02.play.wire", { n }) : t("m02.play.lost"));
+      }
+    }
+  });
+
+  function startLevel(n) {
+    level = n; levelDone = false; lastMsg = "";
+    document.getElementById("sim-level2").hidden = true;
+    document.getElementById("level-tag").textContent = t("sim.level", { n, m: 2 });
+    document.getElementById("level-name").textContent = t(n === 1 ? "m02.play.l1name" : "m02.play.l2name");
+    if (n === 1) {
+      board.load({ wires: [["B.p", "S.a"], ["S.b", "L.a"]], switches: { S: true } });
+      simGuide.say(t("m02.play.l1intro"));
+    } else {
+      board.load({ wires: [], switches: { S: false } });
+      simGuide.say(t("m02.play.l2intro"));
+    }
+  }
+  document.getElementById("sim-level2").onclick = () => { Sfx.click(); startLevel(2); };
+  document.getElementById("sim-reset").onclick = () => { Sfx.click(); startLevel(level); };
+  document.getElementById("sim-hint").onclick = () => { Sfx.click(); lastMsg = "hint"; simGuide.say(t(level === 1 ? "m02.play.hint1" : "m02.play.hint2")); };
+  let simStarted = false;
+  const enterPlay = () => { if (!simStarted) { simStarted = true; startLevel(1); } };
+
+  /* ================= BUILD ================= */
+  document.getElementById("checklist").innerHTML = t("m02.build.steps").map((s, i) =>
+    `<li><label><input type="checkbox"><span class="num">${i + 1}</span><span>${s}</span></label></li>`).join("");
+  document.getElementById("trouble").innerHTML = t("build.troubleList").map(x => `<li>${x}</li>`).join("");
+  document.getElementById("build-mini").innerHTML = `
+    <h3 style="margin-top:0">${t("m02.build.picture")}</h3>
+    <svg viewBox="0 0 300 220" font-family="Baloo 2, sans-serif" font-weight="800">
+      <path d="M95 175 C95 210 60 120 60 60" fill="none" stroke="#e23b3b" stroke-width="6" stroke-linecap="round"/>
+      <path d="M150 60 C170 20 230 40 230 95" fill="none" stroke="#2b2f36" stroke-width="6" stroke-linecap="round"/>
+      <path d="M270 140 C290 220 60 230 35 175" fill="none" stroke="#f6b90b" stroke-width="6" stroke-linecap="round"/>
+      <rect x="20" y="160" width="100" height="40" rx="8" fill="#8fdc6a"/><circle cx="35" cy="175" r="8" fill="#23262b"/><circle cx="95" cy="175" r="8" fill="#e23b3b"/><text x="70" y="195" font-size="11" text-anchor="middle" fill="#2f6b1c">${t("part.battery")}</text>
+      <rect x="40" y="45" width="130" height="36" rx="8" fill="#8fdc6a"/><circle cx="60" cy="60" r="8" fill="#e23b3b"/><circle cx="150" cy="60" r="8" fill="#23262b"/><text x="105" y="76" font-size="11" text-anchor="middle" fill="#2f6b1c">${t("part.switch")}</text>
+      <rect x="200" y="125" width="90" height="36" rx="8" fill="#8fdc6a"/><circle cx="230" cy="140" r="8" fill="#e23b3b"/><circle cx="270" cy="140" r="8" fill="#23262b"/>
+      <circle cx="250" cy="110" r="16" fill="#ffe46b" stroke="#d99a00" stroke-width="2"/><text x="250" y="157" font-size="11" text-anchor="middle" fill="#2f6b1c">${t("part.bulb")}</text>
+      <text x="150" y="20" font-size="14" fill="#5b6b7c" text-anchor="middle">${t("m02.build.path")}</text>
+    </svg>`;
+  const boxes = [...document.querySelectorAll("#checklist input")];
+  boxes.forEach(b => b.addEventListener("change", () => {
+    Sfx.pop();
+    if (boxes.every(x => x.checked)) { flow.unlock("s-build"); Sfx.ding(); Pulpo.jump(guides["s-build"].pulpoEl); guides["s-build"].say(t("m02.build.done")); }
+  }));
+  document.getElementById("build-skip").onclick = () => { flow.unlock("s-build"); flow.next(); };
+  const enterBuild = () => guides["s-build"].say([t("m02.build.intro"), t("build.safety")]);
+
+  /* ================= MYSTERY ================= */
+  const OPTS = [["bright", "🌟"], ["off", "🌑"], ["blue", "🔵"]];
+  document.getElementById("opts").innerHTML = OPTS.map(([k, em]) => `<button class="opt" data-a="${k}" type="button"><span class="em">${em}</span>${t("m02.mystery.opts." + k)}</button>`).join("");
+  document.getElementById("wobble").innerHTML = `
+    <svg class="wobble-bulb" id="wobbleSvg" viewBox="0 0 160 170">
+      <defs><radialGradient id="wh"><stop offset="0" stop-color="#ffe46b" stop-opacity=".9"/><stop offset="1" stop-color="#ffe46b" stop-opacity="0"/></radialGradient></defs>
+      <circle class="halo" cx="80" cy="60" r="70" fill="url(#wh)"/>
+      <g class="screw2"><circle class="glass2" cx="80" cy="60" r="38" fill="#fff3a0" stroke="#d99a00" stroke-width="3"/>
+        <path d="M66 78 q7 -26 14 -8 q7 -26 14 8" fill="none" stroke="#7a6a50" stroke-width="3"/>
+        <rect x="64" y="96" width="32" height="22" rx="3" fill="#c3cbd3"/></g>
+      <rect x="50" y="118" width="60" height="40" rx="8" fill="#8fdc6a"/>
+    </svg>`;
+  let picked = null;
+  document.getElementById("opts").addEventListener("click", e => {
+    const o = e.target.closest(".opt"); if (!o || picked) return;
+    picked = o.dataset.a; o.classList.add("picked"); Sfx.click();
+    guides["s-mystery"].say(t("mystery.guess"));
+    document.getElementById("test-step").classList.add("show");
+  });
+  document.getElementById("show-me").onclick = () => {
+    Sfx.click();
+    document.getElementById("answer").classList.add("show");
+    document.querySelector('.opt[data-a="off"]').classList.add("right");
+    const w = document.getElementById("wobbleSvg"); w.classList.remove("go"); void w.getBoundingClientRect(); w.classList.add("go");
+    setTimeout(() => {
+      Sfx[picked === "off" ? "ding" : "wrong"]();
+      guides["s-mystery"].say(t(picked === "off" ? "mystery.right" : "mystery.surprise"));
+      flow.unlock("s-mystery");
+    }, 1400);
+  };
+  const enterMystery = () => guides["s-mystery"].say(t("m02.mystery.intro"));
+
+  /* ================= DRAW ================= */
+  new DrawPad(document.getElementById("pad"), {
+    stamps: ["pic.battery", "pic.bulb", "pic.switch", "pic.arrow"],
+    checklist: t("m02.draw.check"),
+    file: t("m02.draw.file"),
+    caption: t("draw.caption", { mission: `${t("label.mission", { n: 2 })} · ${t("missions.m02.title")}` }),
+    onProgress(n) { if (n === 8) { flow.unlock("s-draw"); guides["s-draw"].say(t("m02.draw.nice")); } }
+  });
+  document.getElementById("draw-skip").onclick = () => { flow.unlock("s-draw"); flow.next(); };
+  const enterDraw = () => guides["s-draw"].say(t("m02.draw.intro"));
+
+  /* ================= BADGE ================= */
+  function enterBadge() {
+    Progress.complete(M);
+    const inner = `<path d="M110 160 L114 92 H126 L130 160Z" fill="#fff"/><path d="M112 140 H128 L127.5 128 H112.5Z M113 112 H127 L126.5 102 H113.5Z" fill="#e3463b"/>
+      <rect x="112" y="78" width="16" height="12" rx="3" fill="#ffe46b"/><path d="M128 84 L176 66 V102Z M112 84 L64 66 V102Z" fill="#ffe46b" opacity=".6"/>
+      <path d="M70 162 Q120 150 170 162 V172 H70Z" fill="#c9a86a"/>`;
+    document.getElementById("badge").innerHTML = badgeSVG(inner, t("m02.badge.name")) +
+      `<div style="max-width:420px;margin:18px auto 0">${lighthouseSVG(true)}</div>`;
+    Sfx.win(); confetti();
+    guides["s-badge"].say(t("m02.badge.lines"));
+  }
+
+  const flow = new Flow(document.querySelectorAll(".scene"), document.getElementById("dots"), {
+    "s-hook": enterHook, "s-loop": enterLoop, "s-parts": enterParts, "s-play": enterPlay,
+    "s-build": enterBuild, "s-mystery": enterMystery, "s-draw": enterDraw, "s-badge": enterBadge
+  });
+  flow.go(0);
+});
+</script>
+</body>
+</html>

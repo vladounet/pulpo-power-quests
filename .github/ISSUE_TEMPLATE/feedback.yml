@@ -1,0 +1,32 @@
+name: 🐙 Feedback from a play session
+description: Tell us how a child, class or family got on with a mission. This is the most valuable feedback we get!
+labels: [feedback]
+body:
+  - type: input
+    id: mission
+    attributes:
+      label: Which mission(s)?
+    validations:
+      required: true
+  - type: input
+    id: age
+    attributes:
+      label: Age of the child or children (please share no names or personal details)
+      placeholder: "8 and 10"
+  - type: input
+    id: kit
+    attributes:
+      label: Which kit did you use?
+      placeholder: "EUDAX DCXQTZ / another kit / no kit"
+  - type: textarea
+    id: loved
+    attributes:
+      label: What did they love?
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did they get stuck, bored or confused?
+  - type: textarea
+    id: ideas
+    attributes:
+      label: Ideas or wishes

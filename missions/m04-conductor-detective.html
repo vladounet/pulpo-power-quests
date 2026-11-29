@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conductor Detective · Mission 4</title>
+<link rel="stylesheet" href="../assets/quest.css">
+<style>
+  .office svg { width: 100%; height: auto; display: block; }
+  .office .win { fill: #1b2b3d; transition: fill .8s; }
+  .office.lit .win { fill: #ffe46b; filter: drop-shadow(0 0 10px #ffe46b); }
+  .office .glass-mag { animation: search 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes search { 50% { transform: translate(-30px, 8px) rotate(-10deg); } }
+
+  .card .front .big { font-size: 64px; line-height: 1.1; }
+
+  .lab { display: grid; grid-template-columns: 180px 1fr; gap: 14px; align-items: start; }
+  .tray { display: grid; gap: 8px; }
+  .tray-wrap h3, .sorted h3 { margin: 0 0 6px; font-size: 18px; }
+  .obj-btn { display: flex; align-items: center; gap: 8px; font: 800 15px var(--font-head); color: var(--text); background: #fff; border: 3px solid #d5e6f2; border-radius: 14px; padding: 6px 10px; cursor: pointer; text-align: left; }
+  .obj-btn .e { font-size: 28px; }
+  .obj-btn.on { border-color: var(--pulpo); background: #fff7d6; }
+  .obj-btn.done { opacity: .35; cursor: default; }
+  .sorter { display: flex; gap: 12px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+  .sorted { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .sorted .panel { min-height: 90px; }
+  .sorted ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .sorted li { background: #f3f9fd; border-radius: 999px; padding: 4px 10px; font-weight: 800; font-size: 15px; animation: sceneIn .4s both; }
+  @media (max-width: 760px) { .lab { grid-template-columns: 1fr; } .tray { grid-template-columns: repeat(2, 1fr); } }
+
+  .notebook { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .notebook th { text-align: left; font: 800 15px var(--font-head); color: var(--muted); padding: 6px; }
+  .notebook td { padding: 6px; border-top: 1px solid #e3edf5; font-weight: 700; }
+  .notebook input { font: 700 16px var(--font-body); border: 2px solid #cfdde8; border-radius: 10px; padding: 6px 8px; width: 100%; }
+  .seg { display: inline-flex; border: 2px solid #cfdde8; border-radius: 12px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; font-size: 20px; padding: 4px 10px; cursor: pointer; }
+  .seg button.on { background: var(--glow); }
+  .score { font: 800 18px var(--font-head); margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../index.html" data-i18n="nav.map" data-i18n-aria="nav.mapAria"></a>
+  <div class="title" id="top-title"></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div id="lang"></div>
+  <button class="icon-btn" id="sound" type="button"></button>
+</header>
+
+<main>
+  <section class="scene" id="s-hook">
+    <span class="scene-label" id="mission-label"></span>
+    <div class="hero">
+      <div>
+        <h1 data-i18n="missions.m04.title"></h1>
+        <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+      </div>
+      <div class="scene-art office" id="hook-art"></div>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.ready"></button></div>
+  </section>
+
+  <section class="scene" id="s-learn">
+    <span class="scene-label" data-i18n="m04.learn.label"></span>
+    <h2 data-i18n="m04.learn.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="cards" id="cards"></div>
+    <div class="continue-row"><span class="hint" id="cards-hint"></span><button class="btn" data-next disabled data-i18n="btn.gotIt"></button></div>
+  </section>
+
+  <section class="scene" id="s-lab">
+    <span class="scene-label" data-i18n="m04.lab.label"></span>
+    <h2 data-i18n="m04.lab.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="lab">
+      <div class="tray-wrap"><h3 data-i18n="m04.lab.tray"></h3><div class="tray" id="tray"></div></div>
+      <div>
+        <div class="sim"><svg id="sim"></svg></div>
+        <div class="sorter">
+          <button class="btn" id="sort-c" type="button" disabled data-i18n="m04.lab.sortC"></button>
+          <button class="btn" id="sort-i" type="button" disabled data-i18n="m04.lab.sortI"></button>
+        </div>
+        <div class="sorted">
+          <div class="panel"><h3 data-i18n="m04.lab.conductors"></h3><ul id="list-c"></ul></div>
+          <div class="panel"><h3 data-i18n="m04.lab.insulators"></h3><ul id="list-i"></ul></div>
+        </div>
+      </div>
+    </div>
+    <div class="continue-row"><span class="hint" id="lab-hint"></span><button class="btn" data-next disabled data-i18n="btn.realKit"></button></div>
+  </section>
+
+  <section class="scene" id="s-build">
+    <span class="scene-label" data-i18n="label.build"></span>
+    <h2 data-i18n="build.title"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="build-grid">
+      <div class="panel">
+        <ul class="checklist" id="checklist"></ul>
+        <details class="trouble"><summary data-i18n="build.trouble"></summary><ul id="trouble"></ul></details>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0" data-i18n="m04.build.table"></h3>
+        <table class="notebook" id="notebook"></table>
+        <div class="score" id="score"></div>
+      </div>
+    </div>
+    <div class="continue-row"><button class="skip" type="button" id="build-skip" data-i18n="btn.skipKit"></button><button class="btn" data-next disabled data-i18n="btn.mystery"></button></div>
+  </section>
+
+  <section class="scene" id="s-mystery">
+    <span class="scene-label" data-i18n="label.mystery"></span>
+    <h2 data-i18n="m04.mystery.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div class="panel">
+      <p class="lead" data-i18n="m04.mystery.q"></p>
+      <div class="opts"></div>
+      <div class="reveal test-step">
+        <p class="lead" data-i18n="m04.mystery.test"></p>
+        <button class="btn small show-me" type="button" data-i18n="btn.showMe"></button>
+      </div>
+      <div class="reveal answer">
+        <p class="lead" data-i18n="m04.mystery.answer"></p>
+        <div class="fact" data-i18n="m04.mystery.fact"></div>
+        <div class="star-moment"><span class="s">★</span><span data-i18n="m04.mystery.star"></span></div>
+      </div>
+    </div>
+    <div class="continue-row"><button class="btn" data-next disabled data-i18n="btn.drawTime"></button></div>
+  </section>
+
+  <section class="scene" id="s-draw">
+    <span class="scene-label" data-i18n="label.draw"></span>
+    <h2 data-i18n="m04.draw.h2"></h2>
+    <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+    <div id="pad"></div>
+    <div class="continue-row"><button class="skip" type="button" id="draw-skip" data-i18n="btn.skipDraw"></button><button class="btn" data-next disabled data-i18n="btn.finish"></button></div>
+  </section>
+
+  <section class="scene" id="s-badge">
+    <div class="badge-wrap">
+      <span class="scene-label" data-i18n="label.complete"></span>
+      <h1 data-i18n="m04.badge.h1"></h1>
+      <div id="badge"></div>
+      <div class="guide"><div data-pulpo></div><div class="bubble"></div></div>
+      <div class="badge-row">
+        <a class="btn" href="../index.html" data-i18n="btn.backMap"></a>
+        <button class="btn ghost" type="button" onclick="location.reload()" data-i18n="btn.again"></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/quest.js"></script>
+<script src="../assets/art.js"></script>
+<script src="../assets/circuit.js"></script>
+<script src="../assets/drawpad.js"></script>
+<script>
+Quest.ready(["common", "m04"], { title: "m04.pageTitle" }).then(() => {
+  "use strict";
+  const { t, Pulpo, Sfx, Progress, Flow, confetti, badgeSVG, toast } = Quest;
+  const guides = Quest.guidesFor();
+  document.getElementById("top-title").textContent = `${t("label.mission", { n: 4 })} · ${t("missions.m04.title")}`;
+  document.getElementById("mission-label").textContent = t("label.mission", { n: 4 });
+
+  /* ---------- ART ---------- */
+  const officeSVG = () => `<svg viewBox="0 0 400 300" role="img">
+      <rect width="400" height="300" rx="18" fill="#0b2c47"/>
+      <path d="M0 255 Q80 235 160 250 T400 245 V300 H0Z" fill="#c9a86a"/>
+      <rect x="110" y="110" width="180" height="140" rx="6" fill="#8c5a3c"/>
+      <path d="M95 115 L200 50 L305 115Z" fill="#5b3a28"/>
+      <rect x="135" y="140" width="50" height="45" rx="6" class="win"/><rect x="215" y="140" width="50" height="45" rx="6" class="win"/>
+      <rect x="180" y="200" width="40" height="50" rx="4" fill="#3a2418"/>
+      <rect x="140" y="86" width="120" height="24" rx="6" fill="#f2e6c8"/>
+      <text x="200" y="104" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="15" fill="#3a2418">${t("m04.art.sign")}</text>
+      <g class="glass-mag"><circle cx="330" cy="200" r="24" fill="rgba(200,240,255,.35)" stroke="#f6b90b" stroke-width="7"/><path d="M347 217 L368 240" stroke="#8a5a2b" stroke-width="10" stroke-linecap="round"/></g>
+      <path d="M40 300 Q30 250 45 210 Q55 250 50 300Z M60 300 Q72 260 58 235 Q52 270 54 300Z" fill="#2f8f5b"/>
+    </svg>`;
+  document.getElementById("hook-art").innerHTML = officeSVG();
+  const enterHook = () => guides["s-hook"].say(t("m04.hook")).then(() => flow.unlock("s-hook"));
+
+  /* ---------- LEARN (cards) ---------- */
+  const CARDS = ["conductor", "insulator", "graphite"];
+  const flipped = new Set();
+  document.getElementById("cards-hint").textContent = t("m04.learn.flipped", { n: 0 });
+  document.getElementById("cards").innerHTML = CARDS.map(id => {
+    const c = t(`m04.learn.cards.${id}`);
+    return `<button class="card" type="button" data-id="${id}"><div class="inner">
+      <div class="face front"><div class="big">${c.icon}</div><h3>${c.name}</h3><small>“${c.nick}” · ${t("m04.learn.tap")}</small></div>
+      <div class="face back"><h3>${c.icon} ${c.name}</h3><div>${c.back}</div></div></div></button>`;
+  }).join("");
+  document.getElementById("cards").addEventListener("click", e => {
+    const c = e.target.closest(".card"); if (!c) return;
+    c.classList.toggle("flipped"); Sfx.pop();
+    if (flipped.has(c.dataset.id)) return;
+    flipped.add(c.dataset.id);
+    document.getElementById("cards-hint").textContent = flipped.size < 3 ? t("m04.learn.flipped", { n: flipped.size }) : t("m04.learn.done");
+    if (flipped.size === 3) { flow.unlock("s-learn"); guides["s-learn"].say(t("m04.learn.allMet")); }
+  });
+  const enterLearn = () => guides["s-learn"].say(t("m04.learn.intro"));
+
+  /* ---------- LAB ---------- */
+  const OBJ = [
+    { k: "coin", icon: "🪙", r: 0.05, c: true }, { k: "duck", icon: "🦆", r: Infinity, c: false },
+    { k: "key", icon: "🔑", r: 0.05, c: true }, { k: "wood", icon: "🪵", r: Infinity, c: false },
+    { k: "graphite", icon: "✏️", r: 2, c: true }, { k: "clip", icon: "📎", r: 0.05, c: true },
+    { k: "sock", icon: "🧦", r: Infinity, c: false }, { k: "spoon", icon: "🥄", r: 0.05, c: true }
+  ];
+  const labGuide = guides["s-lab"];
+  const board = new CircuitBoard(document.getElementById("sim"), {
+    editable: false,
+    parts: [
+      { id: "B", type: "battery", x: 40, y: 300 },
+      { id: "G", type: "clips", x: 290, y: 120 },
+      { id: "L", type: "bulb", x: 570, y: 300 }
+    ]
+  });
+  board.load({ wires: [["B.p", "G.a", true], ["G.b", "L.a", true], ["L.b", "B.n", true]] });
+
+  const tray = document.getElementById("tray");
+  tray.innerHTML = OBJ.map(o => `<button class="obj-btn" type="button" data-k="${o.k}"><span class="e">${o.icon}</span>${t(`m04.lab.objects.${o.k}.name`)}</button>`).join("");
+  let current = null; const sorted = new Set();
+  const sortBtns = [document.getElementById("sort-c"), document.getElementById("sort-i")];
+  document.getElementById("lab-hint").textContent = t("m04.lab.progress", { n: 0 });
+  tray.addEventListener("click", e => {
+    const b = e.target.closest(".obj-btn"); if (!b || b.classList.contains("done")) return;
+    current = OBJ.find(o => o.k === b.dataset.k);
+    tray.querySelectorAll(".obj-btn").forEach(x => x.classList.toggle("on", x === b));
+    board.setObject("G", current); Sfx.snap();
+    sortBtns.forEach(x => x.disabled = false);
+    const picked = current; // the kid may sort before this fires
+    setTimeout(() => { if (current === picked) labGuide.say(t("m04.lab.ask", { name: t(`m04.lab.objects.${picked.k}.name`) })); }, 500);
+  });
+  function sort(isC) {
+    if (!current) { toast(t("m04.lab.pickFirst")); return; }
+    if (isC !== current.c) { Sfx.wrong(); labGuide.say(t("m04.lab.wrong")); return; }
+    Sfx.ding(); sorted.add(current.k);
+    const li = document.createElement("li"); li.textContent = `${current.icon} ${t(`m04.lab.objects.${current.k}.name`)}`;
+    document.getElementById(isC ? "list-c" : "list-i").appendChild(li);
+    const btn = tray.querySelector(`[data-k="${current.k}"]`); btn.classList.remove("on"); btn.classList.add("done");
+    document.getElementById("lab-hint").textContent = t("m04.lab.progress", { n: sorted.size });
+    sortBtns.forEach(x => x.disabled = true);
+    const said = { t: t(`m04.lab.objects.${current.k}.say`), mood: current.k === "graphite" ? "wow" : "happy" };
+    current = null;
+    if (sorted.size === OBJ.length) { flow.unlock("s-lab"); Pulpo.jump(labGuide.pulpoEl); labGuide.say([said, ...t("m04.lab.done")]); }
+    else labGuide.say(said);
+  }
+  sortBtns[0].onclick = () => sort(true);
+  sortBtns[1].onclick = () => sort(false);
+  const enterLab = () => labGuide.say(t("m04.lab.intro"));
+
+  /* ---------- BUILD + notebook ---------- */
+  document.getElementById("trouble").innerHTML = t("build.troubleList").map(x => `<li>${x}</li>`).join("");
+  Quest.checklist(document.getElementById("checklist"), t("m04.build.steps"), () => Sfx.ding());
+  const rows = [...t("m04.build.rows"), null];
+  const seg = (r, col) => `<span class="seg" data-r="${r}" data-col="${col}"><button type="button" data-v="c" aria-label="${t("m04.lab.sortC")}">⚡</button><button type="button" data-v="i" aria-label="${t("m04.lab.sortI")}">🛑</button></span>`;
+  const nb = document.getElementById("notebook");
+  nb.innerHTML = `<tr><th>${t("m04.build.object")}</th><th>${t("m04.build.guess")}</th><th>${t("m04.build.result")}</th></tr>` +
+    rows.map((name, r) => `<tr><td>${name === null ? `<input type="text" placeholder="${t("m04.build.yourOwn")}">` : name}</td><td>${seg(r, "g")}</td><td>${seg(r, "r")}</td></tr>`).join("");
+  const notes = rows.map(() => ({}));
+  let notebookDone = false;
+  function paintScore() {
+    const results = notes.filter(n => n.r).length;
+    const right = notes.filter(n => n.r && n.g === n.r).length;
+    const guessed = notes.filter(n => n.r && n.g).length;
+    document.getElementById("score").textContent = results < 4 ? t("m04.build.need") : t("m04.build.score", { n: right, m: guessed });
+    if (results >= 4 && !notebookDone) { notebookDone = true; flow.unlock("s-build"); Pulpo.jump(guides["s-build"].pulpoEl); guides["s-build"].say(t("m04.build.done")); }
+  }
+  nb.addEventListener("click", e => {
+    const b = e.target.closest(".seg button"); if (!b) return;
+    const s = b.parentElement; notes[+s.dataset.r][s.dataset.col] = b.dataset.v;
+    s.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); Sfx.click(); paintScore();
+  });
+  paintScore();
+  document.getElementById("build-skip").onclick = () => { flow.unlock("s-build"); flow.next(); };
+  const enterBuild = () => guides["s-build"].say([t("m04.build.intro"), t("build.safety")]);
+
+  /* ---------- MYSTERY ---------- */
+  Quest.mystery({
+    scene: document.getElementById("s-mystery"), prefix: "m04.mystery", guide: guides["s-mystery"],
+    opts: [["pretty", "🎨"], ["safe", "🛡️"], ["fast", "🏎️"]], correct: "safe",
+    onDone: () => flow.unlock("s-mystery")
+  });
+  const enterMystery = () => guides["s-mystery"].say(t("m04.mystery.intro"));
+
+  /* ---------- DRAW ---------- */
+  new DrawPad(document.getElementById("pad"), {
+    stamps: ["pic.bulb", "pic.bulbOff", "pic.battery", "pic.wire"],
+    checklist: t("m04.draw.check"), file: t("m04.draw.file"),
+    caption: t("draw.caption", { mission: `${t("label.mission", { n: 4 })} · ${t("missions.m04.title")}` }),
+    onProgress(n) { if (n === 8) { flow.unlock("s-draw"); guides["s-draw"].say(t("m04.draw.nice")); } }
+  });
+  document.getElementById("draw-skip").onclick = () => { flow.unlock("s-draw"); flow.next(); };
+  const enterDraw = () => guides["s-draw"].say(t("m04.draw.intro"));
+
+  /* ---------- BADGE ---------- */
+  function enterBadge() {
+    Progress.complete("m04");
+    const inner = `<circle cx="110" cy="108" r="32" fill="rgba(200,240,255,.25)" stroke="#ffe46b" stroke-width="9"/><path d="M133 131 L160 158" stroke="#c98d00" stroke-width="13" stroke-linecap="round"/><text x="110" y="120" text-anchor="middle" font-size="32">⚡</text>`;
+    document.getElementById("badge").innerHTML = badgeSVG(inner, t("m04.badge.name"), "#8c5a3c") +
+      `<div class="office lit" style="max-width:420px;margin:18px auto 0">${officeSVG()}</div>`;
+    Sfx.win(); confetti();
+    guides["s-badge"].say(t("m04.badge.lines"));
+  }
+
+  const flow = new Flow(document.querySelectorAll(".scene"), document.getElementById("dots"), {
+    "s-hook": enterHook, "s-learn": enterLearn, "s-lab": enterLab,
+    "s-build": enterBuild, "s-mystery": enterMystery, "s-draw": enterDraw, "s-badge": enterBadge
+  });
+  flow.go(0);
+});
+</script>
+</body>
+</html>
