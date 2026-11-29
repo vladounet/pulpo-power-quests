@@ -22,7 +22,9 @@ Finish a mission and a building in Voltopia lights up again.
 
 ## ▶️ Play it
 
-There's nothing to install and no build step. It's plain HTML, CSS and JavaScript.
+**Online: <https://pulpo-power.netlify.app>**
+
+To run it yourself: there's nothing to install and no build step. It's plain HTML, CSS and JavaScript.
 
 ```bash
 git clone https://github.com/vladounet/pulpo-power-quests.git
