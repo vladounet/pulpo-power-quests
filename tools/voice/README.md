@@ -8,12 +8,12 @@ Audio is generated **locally** with [OmniVoice](https://github.com/k2-fsa/OmniVo
 
 OmniVoice has no "emotion" setting. Instead, it copies **how** a reference clip is spoken: the energy, the pitch movement and the pace. So:
 
-1. We pick **one base voice** for Pulpo, so he always sounds like himself.
-2. From that base voice, we record **one acted clip per mood and language**: `happy`, `wow`, `think`, `oops` and `proud`. The sample sentences in `voice.json` are written to carry the emotion ("Whoa! Did you see that?…", "Uh-oh… oh no, no, no…").
+1. We pick **one native base voice per language**: a French voice for French and a German voice for German. Each one is designed directly in its own language. Cloning an English voice into German keeps the English accent ("a Brit trying to speak German"), so the generator never borrows another language's voice. Pick the three so they feel like the same character: same age, same pitch, same cheekiness.
+2. From each language's base voice, we record **one acted clip per mood**: `happy`, `wow`, `think`, `oops` and `proud`. The sample sentences in `voice.json` are written to carry the emotion ("Whoa! Did you see that?…", "Uh-oh… oh no, no, no…").
 3. Every line in `i18n/` already has a `mood` (it also sets Pulpo's face). The generator clones from the clip for that mood, and also applies a per-mood **speed**.
 4. Optional: `--tags` adds OmniVoice's non-verbal tags at the start of a line (`[surprise-wa]` for wow, `[question-ah]` for think, `[surprise-oh]` for oops). Try them on a few lines first, because `[laughter]` is known to garble.
 
-For the most character, **record the mood clips yourself**, acting them out like Pulpo would, and put them in `voice/refs/<lang>/<mood>.wav`. The clone copies your acting.
+For the most character, have a **native speaker of each language record the mood clips**, acting them out like Pulpo would, and put them in `voice/refs/<lang>/<mood>.wav`. The clone copies your acting.
 
 ## Workflow
 
@@ -21,10 +21,10 @@ For the most character, **record the mood clips yourself**, acting them out like
 TTS_PY=/Users/orion/code/tools/tts-omni/python/.venv/bin/python
 
 node tools/voice/extract-lines.js                    # 0. collect all spoken lines → voice/lines/<lang>.jsonl
-$TTS_PY tools/voice/generate.py design               # 1. 6 candidate base voices → voice/candidates/base-*.wav
-cp voice/candidates/base-3.{wav,txt} voice/refs/     #    copy your favourite, then rename it…
-mv voice/refs/base-3.wav voice/refs/base.wav; mv voice/refs/base-3.txt voice/refs/base.txt
-$TTS_PY tools/voice/generate.py refs                 # 2. 3 takes per mood and language → voice/candidates/<lang>/
+$TTS_PY tools/voice/generate.py design               # 1. 6 NATIVE candidates per language → voice/candidates/<lang>/base-*.wav
+#    for each language, copy your favourite: e.g. base-3 → voice/refs/fr/base.wav (+ base.txt)
+mkdir -p voice/refs/fr && cp voice/candidates/fr/base-3.wav voice/refs/fr/base.wav && cp voice/candidates/fr/base-3.txt voice/refs/fr/base.txt
+$TTS_PY tools/voice/generate.py refs                 # 2. 3 takes per mood, cloned from each language's base → voice/candidates/<lang>/
 #    copy the best take of each to voice/refs/<lang>/<mood>.wav (+ .txt)
 $TTS_PY tools/voice/generate.py lines --lang en --only m02 --limit 5   # 3a. try a few lines first
 $TTS_PY tools/voice/generate.py lines                # 3b. everything → audio/<lang>/<id>.mp3 + manifest.json

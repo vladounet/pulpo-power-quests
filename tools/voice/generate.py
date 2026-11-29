@@ -5,15 +5,16 @@ Uses OmniVoice (k2-fsa/OmniVoice) from the local tts-omni setup. Run it with tha
 
     TTS_PY=/Users/orion/code/tools/tts-omni/python/.venv/bin/python
     node tools/voice/extract-lines.js                      # 0. collect the lines (voice/lines/*.jsonl)
-    $TTS_PY tools/voice/generate.py design                 # 1. candidate base voices → voice/candidates/base-*.wav
-         → listen, copy the best one to voice/refs/base.wav (its text is in the .txt next to it)
-    $TTS_PY tools/voice/generate.py refs                   # 2. acted mood clips per language, cloned from base
+    $TTS_PY tools/voice/generate.py design                 # 1. NATIVE candidate voices per language → voice/candidates/<lang>/base-*.wav
+         → listen, copy the best one per language to voice/refs/<lang>/base.wav (+ the .txt next to it)
+    $TTS_PY tools/voice/generate.py refs                   # 2. acted mood clips, cloned from each language's own base
          → listen, copy the best of each to voice/refs/<lang>/<mood>.wav (+ .txt)
     $TTS_PY tools/voice/generate.py lines --lang en,fr,de  # 3. all lines → audio/<lang>/<id>.mp3 + manifest.json
 
 How emotion works: OmniVoice has no "emotion" knob. It copies the voice *and the way it's spoken*
 from a reference clip. So each mood gets its own acted reference (happy, wow, think, oops, proud),
-all cloned from the same base voice so Pulpo always sounds like Pulpo. Speed per mood and optional
+all cloned from that language's own native base voice: a French voice for French, a German
+voice for German (cloning an English voice into German keeps the English accent). Speed per mood and optional
 non-verbal tags ([surprise-wa], [question-ah] ...) add a bit more colour (see voice.json).
 """
 import argparse
@@ -73,31 +74,35 @@ def duration(path):
 
 # ---------- step 1: candidate base voices ----------
 def cmd_design(args):
-    text = CFG["samples"]["en"]["happy"]
+    """Each language gets its OWN native base voice, designed directly in that language
+    (a French speaker for French, a German speaker for German), so there's no foreign accent."""
     instruct = args.instruct or CFG["design"]["instruct"]
     n = args.n or CFG["design"]["candidates"]
-    for k in range(1, n + 1):
-        seed(1000 + k)
-        audio = model().generate(text=text, language="en", instruct=instruct, speed=1.03)[0]
-        out = CANDS / f"base-{k}.wav"
-        write_wav(out, audio)
-        out.with_suffix(".txt").write_text(text)
-        print(f"  {out.relative_to(ROOT)}", flush=True)
-    print(f"\nListen to voice/candidates/base-*.wav and copy your favourite to voice/refs/base.wav "
-          f"(and its .txt to voice/refs/base.txt). Instruct used: '{instruct}'.")
+    for lang in args.langs:
+        text = CFG["samples"][lang]["happy"]
+        for k in range(1, n + 1):
+            seed(1000 + k)
+            audio = model().generate(text=text, language=lang, instruct=instruct, speed=1.03)[0]
+            out = CANDS / lang / f"base-{k}.wav"
+            write_wav(out, audio)
+            out.with_suffix(".txt").write_text(text)
+        print(f"  {lang}: {n} candidates in voice/candidates/{lang}/base-*.wav", flush=True)
+    print(f"\nFor each language, listen to voice/candidates/<lang>/base-*.wav and copy your favourite to "
+          f"voice/refs/<lang>/base.wav (+ .txt). Pick voices that feel like the same character. Instruct: '{instruct}'.")
 
 
 # ---------- step 2: acted mood references per language ----------
-def base_prompt():
-    wav, txt = REFS / "base.wav", REFS / "base.txt"
+def base_prompt(lang):
+    wav, txt = REFS / lang / "base.wav", REFS / lang / "base.txt"
     if not wav.exists():
-        sys.exit("voice/refs/base.wav is missing: run `generate.py design` and pick a base voice first.")
+        sys.exit(f"voice/refs/{lang}/base.wav is missing: run `generate.py design --lang {lang}` and pick a "
+                 f"native {lang} base voice first. (Never borrow another language's voice: it brings its accent.)")
     return model().create_voice_clone_prompt(ref_audio=str(wav), ref_text=txt.read_text().strip() if txt.exists() else None)
 
 
 def cmd_refs(args):
-    prompt = base_prompt()
     for lang in args.langs:
+        prompt = base_prompt(lang)
         for mood, text in CFG["samples"][lang].items():
             speed = CFG["moods"].get(mood, {}).get("speed", 1.0)
             for k in range(1, args.n + 1):
@@ -116,14 +121,15 @@ def cmd_refs(args):
 def mood_prompts(lang):
     cache = {}
     def get(mood):
-        for cand in (REFS / lang / f"{mood}.wav", REFS / lang / "happy.wav", REFS / "base.wav"):
+        # only this language's own clips: a voice from another language would carry its accent
+        for cand in (REFS / lang / f"{mood}.wav", REFS / lang / "happy.wav", REFS / lang / "base.wav"):
             if cand.exists():
                 if cand not in cache:
                     txt = cand.with_suffix(".txt")
                     cache[cand] = model().create_voice_clone_prompt(
                         ref_audio=str(cand), ref_text=txt.read_text().strip() if txt.exists() else None)
                 return cache[cand]
-        return None  # no refs at all → voice design (less consistent)
+        sys.exit(f"No reference voice for '{lang}': add voice/refs/{lang}/base.wav (run `design --lang {lang}`).")
     return get
 
 
@@ -182,7 +188,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("design", help="step 1: candidate base voices")
-    d.add_argument("--n", type=int, help="how many candidates")
+    d.add_argument("--lang", default="en,fr,de")
+    d.add_argument("--n", type=int, help="how many candidates per language")
     d.add_argument("--instruct", help="override the voice-design instruct")
     r = sub.add_parser("refs", help="step 2: acted mood clips per language")
     r.add_argument("--lang", default="en,fr,de")
