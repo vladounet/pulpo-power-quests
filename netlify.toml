@@ -1,0 +1,23 @@
+# Netlify: plain static site, no build step.
+# Connect the GitHub repo in Netlify and every push to main deploys automatically.
+
+[build]
+  publish = "."
+  command = "node tools/check-i18n.js"   # fails the deploy if a translation is missing
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Files are not fingerprinted, so let browsers revalidate quickly after a deploy.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/docs/*.jpg"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

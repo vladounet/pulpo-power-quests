@@ -30,7 +30,7 @@ cd pulpo-power-quests
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. Use the **EN / FR / DE** switch in the top bar to change language. It works on tablets, phones and laptops. Progress is saved in the browser only, so nothing leaves the device.
+Then open <http://localhost:8000>. To host it, any static host works. `netlify.toml` is included: connect the repo in Netlify and every push to `main` deploys automatically. Use the **EN / FR / DE** switch in the top bar to change language. It works on tablets, phones and laptops. Progress is saved in the browser only, so nothing leaves the device.
 
 ## 🗺️ Missions
 
