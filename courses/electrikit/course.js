@@ -38,13 +38,13 @@ Quest.course({
       { id: "m08", icon: "🚨" }, { id: "m09", icon: "🍋" }, { id: "b2", icon: "🚦", kind: "boss" }
     ] },
     { missions: [
-      { id: "m10", icon: "📏", soon: true }, { id: "m11", icon: "🌊", soon: true }, { id: "m12", icon: "🎛️", soon: true },
-      { id: "m13", icon: "☀️", soon: true }, { id: "b3", icon: "🏁", kind: "boss", soon: true }
+      { id: "m10", icon: "📏" }, { id: "m11", icon: "🌊" }, { id: "m12", icon: "🎛️" },
+      { id: "m13", icon: "☀️" }, { id: "b3", icon: "🏁", kind: "boss" }
     ] },
     { missions: [
-      { id: "m14", icon: "🧲", soon: true }, { id: "m15", icon: "🧭", soon: true }, { id: "m16", icon: "🌀", soon: true },
-      { id: "m17", icon: "🔔", soon: true }, { id: "m18", icon: "🌬️", soon: true }, { id: "m19", icon: "⚙️", soon: true },
-      { id: "b4", icon: "👑", kind: "final", soon: true }
+      { id: "m14", icon: "🧲" }, { id: "m15", icon: "🧭" }, { id: "m16", icon: "🌀" },
+      { id: "m17", icon: "🔔" }, { id: "m18", icon: "🌬️" }, { id: "m19", icon: "⚙️" },
+      { id: "b4", icon: "👑", kind: "final" }
     ] }
   ]
 });

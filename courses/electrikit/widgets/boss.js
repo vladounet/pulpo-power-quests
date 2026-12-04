@@ -58,11 +58,11 @@
             el.querySelector(".starbar").textContent = "⭐".repeat(ctx.m.stars);
           };
           /* win lines: keys (a key may hold several lines) or { t: key, mood } */
-          const winLines = () => [].concat(...[].concat(cfg.win || ctx.k("win")).map(x => typeof x === "string" ? t(x) : { t: t(x.t), mood: x.mood }));
+          const winLines = () => [].concat(...[].concat(cfg.win || ctx.k("win")).map(x => typeof x === "string" ? t(x) : [].concat(t(x.t)).map(l => (typeof l === "string" ? { t: l, mood: x.mood } : l))));
 
           const board = new CircuitBoard(el.querySelector("svg"), {
             parts: cfg.parts.map(p => (p.labelKey ? Object.assign({}, p, { label: t(p.labelKey) }) : p)),
-            width: cfg.width, height: cfg.height,
+            width: cfg.width, height: cfg.height, nominal: cfg.nominal,
             onChange(s, reason) {
               const met = goals.map(g => !!hook(g.check)(board, api));
               el.querySelector(".goals").innerHTML = goals.map(({ text }, i) =>

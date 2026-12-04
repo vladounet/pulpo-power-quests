@@ -52,13 +52,24 @@ Then open <http://localhost:8000>. To host it, any static host works. `netlify.t
 | 8 | **Treasure Chest Alarm** | Buzzer + magnet (reed) switch | ✅ |
 | 9 | **Lemon Power** | A battery is chemistry: build one from fruit | ✅ |
 | 🏆 | **Boss: Voltopia Traffic Light** | Zone 2 finale: red/green with a two-way switch and a night switch | ✅ |
-| 10–19 | Meters, dimmer, solar, magnets, compass, electromagnet, bell, motor, generator | | planned |
+| 10 | **Pulpo's Push-o-Meter** | Voltage: the voltmeter, more batteries = more push | ✅ |
+| 11 | **The Flow Counter** | Current: the ammeter, the same everywhere in a loop | ✅ |
+| 12 | **The Dimmer Dial** | Resistance: a dimmer for Pulpo's bedroom | ✅ |
+| 13 | **Sun Catcher** | Solar panels: light → electricity | ✅ |
+| 🏆 | **Boss: Brightness Race** | Zone 3 finale (bonus, 10+): measure, and discover Ohm's law | ✅ |
+| 14 | **The Invisible Tentacles** | Magnets, poles and field lines | ✅ |
+| 15 | **Never Get Lost** | The compass: make your own | ✅ |
+| 16 | **The Wire That Became a Magnet** | Electromagnets (Oersted) | ✅ |
+| 17 | **Ding-Dong Doorbell** | How an electric bell works | ✅ |
+| 18 | **Spin Cycle** | The motor, and reversing it | ✅ |
+| 19 | **Crank It Back!** | Generators: motion → electricity | ✅ |
+| 👑 | **Final Boss: Re-light Voltopia** | Invent a machine with everything you learned, and sign your inventor's certificate | ✅ |
 
 The full plan is in [`docs/QUEST-PLAN.md`](docs/QUEST-PLAN.md): the kit inventory, the story, all 24 missions and the reasoning behind them.
 
 ## 🧪 What's inside
 
-- **A real circuit simulator.** Kids clip wires between knobs on parts that look like the kit's green modules: batteries, switches, two-way switches, bulbs, LEDs, buzzers and magnet switches. A small solver works out the actual current, so two bulbs in series really are dimmer, and unscrewing a bulb really breaks the loop. Short circuits make Pulpo squirt ink.
+- **A real circuit simulator.** Kids clip wires between knobs on parts that look like the kit's green modules: batteries, switches, two-way switches, bulbs, LEDs, buzzers, magnet switches, voltmeters and ammeters (with real volts and amps), a dimmer, resistors, a solar panel, a motor, a bell, an electromagnet and a hand-crank generator. A small solver works out the actual current, so two bulbs in series really are dimmer, and unscrewing a bulb really breaks the loop. Short circuits make Pulpo squirt ink.
 - **Pulpo**, drawn in SVG, with moods (happy, wow, thinking, oops, proud), talking speech bubbles, and sounds made in the browser (no audio files).
 - **Pulpo's voice (optional):** expressive voice-over for every speech bubble in every language, generated locally with OmniVoice. Each language has its own native voice (no foreign accent), and each mood (happy, wow, think, oops, proud) uses its own acted reference clip. Pulpo reads each line aloud as you land on a page (switch it off with the AUTO button next to the speaker), with a 🔁 Replay button in every bubble. The clips can live next to the site or on a CDN (`voice.base` in `course.js`). If they can't be found, everything works the same, just without voice. See [`tools/voice/`](tools/voice/README.md).
 - **A drawing pad** with kit-part and circuit-symbol stamps, saved as a PNG.

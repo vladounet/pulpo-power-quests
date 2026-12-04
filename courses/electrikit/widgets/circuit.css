@@ -33,3 +33,9 @@
 .lever2 { transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
 .magnet { transition: transform .45s cubic-bezier(.3,1.4,.5,1); }
 .dome { transition: fill .3s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spinback { to { transform: rotate(-360deg); } }
+.hammer.striking { animation: strike .12s ease-in-out infinite alternate; transform-box: view-box; }
+@keyframes strike { to { transform: translate(-6px, -4px); } }
+.rknob { transition: transform .2s; }
+.rtrack { cursor: pointer; }

@@ -6,11 +6,12 @@ Quest.i18n.add("de", {
   btn: { realKit: "Jetzt in echt ▸", backMap: "🗺️ Zurück nach Voltopia", skipKit: "Kein Kasten zur Hand? Überspringen" },
   label: { build: "Jetzt in echt" },
 
-  part: { battery: "BATTERIE", switch: "SCHALTER", bulb: "LÄMPCHEN", clips: "TESTKLEMMEN", switch2: "WECHSLER", led: "LED", buzzer: "SUMMER", reed: "MAGNETSCHALTER" },
+  part: { battery: "BATTERIE", switch: "SCHALTER", bulb: "LÄMPCHEN", clips: "TESTKLEMMEN", switch2: "WECHSLER", led: "LED", buzzer: "SUMMER", reed: "MAGNETSCHALTER",
+          vmeter: "VOLTMETER", ameter: "AMPEREMETER", rheo: "DIMMER", res: "WIDERSTAND", motor: "MOTOR", bell: "KLINGEL", coil: "SPULE", solar: "SOLARZELLE", crank: "GENERATOR" },
 
   sim: {
     aria: "Schaltbrett: Tippe auf einen Anschluss und dann auf einen zweiten, um ein Kabel dazwischen zu klemmen",
-    knobAria: "Anschluss", switchAria: "Schalthebel: Tippe, um ihn umzulegen", switch2Aria: "Wechselschalter: Tippe, um den Hebel nach oben oder unten umzulegen", magnetAria: "Magnet: Tippe, um ihn näher heranzuholen oder wegzunehmen", bulbAria: "Lämpchen: Tippe, um es hinein- oder herauszuschrauben",
+    knobAria: "Anschluss", switchAria: "Schalthebel: Tippe, um ihn umzulegen", switch2Aria: "Wechselschalter: Tippe, um den Hebel nach oben oder unten umzulegen", magnetAria: "Magnet: Tippe, um ihn näher heranzuholen oder wegzunehmen", rheoAria: "Dimmer: Tippe auf die Schiene, um ihn zu verschieben", coilAria: "Spule: Tippe, um die Zahl der Windungen zu ändern", sunAria: "Sonne: Tippe, um zu ändern, wie viel Licht auf die Solarzelle fällt", crankAria: "Kurbel des Generators: Tippe immer wieder, um sie zu drehen", bulbAria: "Lämpchen: Tippe, um es hinein- oder herauszuschrauben",
     help: "🖐️ Tippe auf einen Anschluss, dann auf einen zweiten: Schon klemmt ein Kabel dazwischen. Tippst du auf ein Kabel, ist es wieder weg.",
     helpSwitch: "Tippe auf den Schalthebel, um ihn umzulegen.",
     helpBulb: "Tippe auf ein Lämpchen, um es herauszuschrauben.",

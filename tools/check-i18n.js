@@ -75,4 +75,4 @@ for (const course of courses) {
   if (problems.length) { bad += problems.length; console.log(`${course}:\n  ` + problems.join("\n  ")); }
   else console.log(`✓ ${course}: ${Object.keys(F.en).length} keys, all present in: ${Object.keys(F).join(", ")}`);
 }
-if (bad) { console.log(`\n✗ ${bad} problem(s)`); process.exit(1); }
+if (bad) { console.log(`\n✗ ${bad} problem(s)`); process.exitCode = 1; }

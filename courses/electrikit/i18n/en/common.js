@@ -7,11 +7,12 @@ Quest.i18n.add("en", {
   btn: { realKit: "Now the real kit ▸", backMap: "🗺️ Back to Voltopia", skipKit: "No kit right now? Skip" },
   label: { build: "Build it for real" },
 
-  part: { battery: "BATTERY", switch: "SWITCH", bulb: "BULB", clips: "TEST CLIPS", switch2: "2-WAY SWITCH", led: "LED", buzzer: "BUZZER", reed: "MAGNET SWITCH" },
+  part: { battery: "BATTERY", switch: "SWITCH", bulb: "BULB", clips: "TEST CLIPS", switch2: "2-WAY SWITCH", led: "LED", buzzer: "BUZZER", reed: "MAGNET SWITCH",
+          vmeter: "VOLTMETER", ameter: "AMMETER", rheo: "DIMMER", res: "RESISTOR", motor: "MOTOR", bell: "BELL", coil: "COIL", solar: "SOLAR PANEL", crank: "GENERATOR" },
 
   sim: {
     aria: "Circuit board: tap one knob, then another knob, to connect a wire",
-    knobAria: "Knob", switchAria: "Switch handle: tap to flip it", switch2Aria: "Two-way switch: tap to flip it up or down", magnetAria: "Magnet: tap to move it closer or away", bulbAria: "Bulb: tap to screw it in or out",
+    knobAria: "Knob", switchAria: "Switch handle: tap to flip it", switch2Aria: "Two-way switch: tap to flip it up or down", magnetAria: "Magnet: tap to move it closer or away", rheoAria: "Dimmer: tap along the track to slide it", coilAria: "Coil: tap to change the number of turns", sunAria: "Sun: tap to change how much light falls on the panel", crankAria: "Generator handle: tap again and again to turn it", bulbAria: "Bulb: tap to screw it in or out",
     help: "🖐️ Tap a knob, then tap another knob to clip a wire between them. Tap a wire to remove it.",
     helpSwitch: "Tap the switch handle to flip it.",
     helpBulb: "Tap a bulb to unscrew it.",

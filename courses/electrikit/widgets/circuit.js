@@ -15,6 +15,17 @@
    board.load({ wires: [["B.p", "S.a", locked?]], switches: { S: true, T: true, R: false },   (T true: c–a; R true: magnet near)
                 loose: { L: false }, objects: { G: obj } });
    state also has: leds {D: 0..1}, reversed {D: true}, buzzers {Z: 0..1}
+
+   Measuring & motion parts (Zones 3–4):
+     vmeter, ameter  voltmeter (+ a, − b; reads volts across) and ammeter (in the loop; reads amps through); range: full scale (3 V / 0.6 A)
+     rheo            dimmer: a slider changes its resistance (board.setLevel(id, 0..1), 0 = no resistance)
+     res             fixed resistor (r, in bulb units)
+     motor, bell     spin / ring when current flows (a motor spins the other way if the current is reversed)
+     coil            electromagnet: picks up paper clips; turns = level (10, 20 or 40; tap to change)
+     solar, crank    sources instead of a battery: solar light = level 0..1 (tap the sun), crank = tap to turn; max: push at full level (default 1)
+   Real volts: with opts.nominal (e.g. 3), a battery gives 1.5 V per cell and bulbs are "full" at 3 V,
+   so 1 cell is dim and 3 cells are extra bright. Readings: state.meters {V: 1.5 (volts) | 0.3 (amps)},
+   state.motors {M: −1..1}, state.bells {Q: 0..1}, state.coils {C: strength}, state.clipsHeld {C: n}.
 */
 (function () {
   "use strict";
@@ -28,14 +39,27 @@
     switch2: { w: 220, h: 132, terms: { c: [32, 70], a: [188, 30], b: [188, 110] } },
     led: { w: 180, h: 104, terms: { a: [30, 68], b: [150, 68] } },
     buzzer: { w: 180, h: 104, terms: { a: [30, 68], b: [150, 68] } },
-    reed: { w: 220, h: 104, terms: { a: [30, 68], b: [190, 68] } }
+    reed: { w: 220, h: 104, terms: { a: [30, 68], b: [190, 68] } },
+    vmeter: { w: 200, h: 150, terms: { a: [36, 120], b: [164, 120] } },
+    ameter: { w: 200, h: 150, terms: { a: [36, 120], b: [164, 120] } },
+    rheo: { w: 260, h: 110, terms: { a: [30, 76], b: [230, 76] } },
+    res: { w: 180, h: 104, terms: { a: [30, 68], b: [150, 68] } },
+    motor: { w: 180, h: 104, terms: { a: [30, 68], b: [150, 68] } },
+    bell: { w: 180, h: 104, terms: { a: [30, 68], b: [150, 68] } },
+    coil: { w: 220, h: 104, terms: { a: [30, 68], b: [190, 68] } },
+    solar: { w: 260, h: 110, terms: { n: [32, 76], p: [228, 76] } },
+    crank: { w: 220, h: 110, terms: { n: [32, 76], p: [188, 76] } }
   };
+  const SOURCES = { battery: 1, solar: 1, crank: 1 };
+  const METER = { vmeter: { unit: "V", range: 3 }, ameter: { unit: "A", range: 0.6 } };
+  const num = (v, d) => v.toLocaleString(Quest.i18n.lang, { minimumFractionDigits: d, maximumFractionDigits: d });
   const TINT = { red: ["#ff6b5e", "#ffb3a8"], green: ["#5fe08d", "#b9f5cd"], yellow: ["#fff3a0", "#f5ebbc"] };
   const TERM_COLOR = { n: "#23262b", p: "#e23b3b", a: "#e23b3b", b: "#23262b", c: "#f6b90b" };
   const WIRE_COLORS = ["#e23b3b", "#2b2f36", "#f6b90b", "#3fa9f5", "#5fd38d", "#c77dff"];
   const LIT = 0.02;
   const LED_MIN = 0.6;
   const termColor = (p, k) => (p.type === "switch2" ? (k === "c" ? "#f6b90b" : "#23262b") : TERM_COLOR[k]);
+  const AMPS = 0.3;     // amps for one bulb at full brightness
   let seq = 0;
 
   function gauss(A, z) {
@@ -68,6 +92,8 @@
       this.editable = opts.editable !== false;
       this.onChange = opts.onChange || (() => {});
       this.wires = []; this.switches = {}; this.loose = {}; this.objects = {}; this.buzzing = {};
+      this.nominal = opts.nominal || 0; this.levels = {}; this.spin = {}; this.ringing = {};
+      this.parts.forEach(p => { if (p.level != null) this.levels[p.id] = p.level; });
       this.selected = null; this.state = null; this.wasShort = false;
       svg.setAttribute("viewBox", `0 0 ${this.W} ${this.H}`);
       svg.classList.toggle("board-locked", !this.editable);
@@ -141,6 +167,57 @@
                      <rect x="70" y="-62" width="40" height="24" rx="4" fill="#e23b3b"/><rect x="110" y="-62" width="40" height="24" rx="4" fill="#3f7fd9"/>
                      <text x="90" y="-44" font-size="16" fill="#fff" text-anchor="middle">N</text><text x="130" y="-44" font-size="16" fill="#fff" text-anchor="middle">S</text></g>`;
           body += label(p.label || t("part.reed"));
+        } else if (METER[p.type]) {
+          const m = Object.assign({}, METER[p.type], p.range && { range: p.range });
+          body += `<rect x="20" y="10" width="160" height="88" rx="10" fill="#f3f9fd" stroke="#9cc1d8" stroke-width="3"/>
+                   <path d="M40 84 A60 60 0 0 1 160 84" fill="none" stroke="#1d2b3a" stroke-width="3"/>
+                   ${[0, .25, .5, .75, 1].map(k => { const a = (-60 + 120 * k) * Math.PI / 180; return `<path d="M${100 + Math.sin(a) * 60} ${90 - Math.cos(a) * 60} L${100 + Math.sin(a) * 52} ${90 - Math.cos(a) * 52}" stroke="#1d2b3a" stroke-width="3"/>`; }).join("")}
+                   <text x="34" y="34" font-size="14" fill="#5b6b7c">0</text><text x="166" y="34" font-size="14" fill="#5b6b7c" text-anchor="end">${num(m.range, m.unit === "A" ? 1 : 0)}</text>
+                   <g transform="translate(100 90)"><g class="needle"><path d="M0 0 V-56" stroke="#e23b3b" stroke-width="4" stroke-linecap="round"/></g></g><circle cx="100" cy="90" r="6" fill="#1d2b3a"/>
+                   <text class="reading" x="100" y="116" font-size="20" fill="#1d2b3a" text-anchor="middle"></text>
+                   <text x="36" y="104" font-size="18" fill="#b52121" text-anchor="middle">+</text><text x="164" y="104" font-size="22" fill="#23262b" text-anchor="middle">−</text>`;
+          body += `<text x="100" y="58" font-size="26" fill="#9cc1d8" text-anchor="middle">${m.unit}</text>`;
+          body += label(p.label || t("part." + p.type));
+        } else if (p.type === "rheo") {
+          body += `<rect class="rtrack tappable" data-rheo="${p.id}" x="40" y="14" width="180" height="40" rx="8" fill="#2d3540" role="slider" tabindex="0" aria-label="${t("sim.rheoAria")}"/>
+                   <path d="M50 34 h160" stroke="#d9822b" stroke-width="10" stroke-dasharray="3 3" pointer-events="none"/>
+                   <g class="rknob" pointer-events="none"><rect x="-12" y="8" width="24" height="52" rx="6" fill="#f6b90b" stroke="#b88a00" stroke-width="3"/></g>`;
+          body += label(p.label || t("part.rheo"));
+        } else if (p.type === "res") {
+          body += `<path d="M44 30 h18 l8 -14 l14 28 l14 -28 l14 28 l14 -28 l8 14 h18" fill="none" stroke="#2d3540" stroke-width="5" stroke-linejoin="round"/>`;
+          body += label(p.label || t("part.res"));
+        } else if (p.type === "motor") {
+          body += `<rect x="62" y="-26" width="56" height="40" rx="10" fill="#9aa3ad" stroke="#6d7781" stroke-width="3"/><rect x="86" y="-40" width="8" height="16" fill="#6d7781"/>
+                   <g transform="translate(90 -48)"><g class="fan"><path d="M0 0 C-10 -30 10 -30 0 0 C30 -10 30 10 0 0 C10 30 -10 30 0 0 C-30 10 -30 -10 0 0Z" fill="#3fa9f5" stroke="#1f6fa8" stroke-width="2"/><circle r="5" fill="#1d2b3a"/></g></g>`;
+          body += label(p.label || t("part.motor"));
+        } else if (p.type === "bell") {
+          body += `<g class="bellcup"><path d="M62 10 Q62 -40 90 -42 Q118 -40 118 10 Z" fill="#f6b90b" stroke="#b88a00" stroke-width="3"/><rect x="86" y="-50" width="8" height="10" fill="#b88a00"/></g>
+                   <g class="hammer"><path d="M128 14 L104 -8" stroke="#6d7781" stroke-width="5"/><circle cx="102" cy="-10" r="7" fill="#2d3540"/></g>
+                   <g class="rings" opacity="0"><path d="M50 -30 q-10 14 0 28 M40 -36 q-16 20 0 40 M130 -30 q10 14 0 28 M140 -36 q16 20 0 40" stroke="#ffe46b" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+          body += label(p.label || t("part.bell"));
+        } else if (p.type === "coil") {
+          body += `<rect x="52" y="20" width="116" height="20" rx="4" fill="#9aa3ad"/>`;
+          body += `<g class="turns"></g><g class="paperclips"></g>`;
+          body += `<rect class="tappable" data-coil="${p.id}" x="44" y="-10" width="132" height="60" fill="transparent" role="button" tabindex="0" aria-label="${t("sim.coilAria")}"/>`;
+          body += label(p.label || t("part.coil"));
+        } else if (p.type === "solar") {
+          body += `<rect x="50" y="10" width="160" height="50" rx="4" fill="#1f3f7a" stroke="#c3cbd3" stroke-width="3"/>
+                   <path d="M90 10 V60 M130 10 V60 M170 10 V60 M50 35 H210" stroke="#7cc8ff" stroke-width="2"/>
+                   <text x="32" y="56" font-size="26" fill="#23262b" text-anchor="middle">−</text><text x="228" y="54" font-size="22" fill="#b52121" text-anchor="middle">+</text>
+                   <g class="sun tappable" data-sun="${p.id}" role="button" tabindex="0" aria-label="${t("sim.sunAria")}">
+                     <circle cx="130" cy="-52" r="34" fill="transparent"/>
+                     <g class="rays"><path d="M130 -92 v12 M130 -24 v12 M90 -52 h12 M158 -52 h12 M102 -80 l8 8 M150 -32 l8 8 M158 -80 l-8 8 M110 -32 l-8 8" stroke="#ffd23a" stroke-width="5" stroke-linecap="round"/></g>
+                     <circle class="disc" cx="130" cy="-52" r="18" fill="#ffd23a"/>
+                     <path class="cloud" d="M104 -40 q0 -18 18 -18 q6 -14 22 -8 q16 -4 18 14 q12 2 10 14 z" fill="#dfe7ee" stroke="#9aa3ad" stroke-width="2"/></g>`;
+          body += label(p.label || t("part.solar"));
+        } else if (p.type === "crank") {
+          body += `<rect x="60" y="14" width="100" height="44" rx="10" fill="#d9822b" stroke="#a35a18" stroke-width="3"/>
+                   <text x="32" y="56" font-size="26" fill="#23262b" text-anchor="middle">−</text><text x="188" y="54" font-size="22" fill="#b52121" text-anchor="middle">+</text>
+                   <g class="tappable" data-crank="${p.id}" role="button" tabindex="0" aria-label="${t("sim.crankAria")}">
+                     <circle cx="110" cy="-30" r="44" fill="transparent"/>
+                     <g transform="translate(110 -30)"><g class="wheel"><circle r="30" fill="#c3cbd3" stroke="#6d7781" stroke-width="4"/>
+                       <path d="M0 0 L26 0" stroke="#6d7781" stroke-width="6"/><circle cx="26" cy="0" r="8" fill="#e23b3b"/></g></g></g>`;
+          body += label(p.label || t("part.crank"));
         } else if (p.type === "clips") {
           body += `<path d="M30 68 Q34 30 80 30" stroke="#e23b3b" stroke-width="6" fill="none"/><path d="M190 68 Q186 30 140 30" stroke="#2b2f36" stroke-width="6" fill="none"/>`;
           body += `<path d="M76 20 L106 30 L76 40Z" fill="#9aa3ad" stroke="#6d7781" stroke-width="2"/><path d="M144 20 L114 30 L144 40Z" fill="#9aa3ad" stroke="#6d7781" stroke-width="2"/>`;
@@ -193,13 +270,25 @@
         if (sw2) { const id = sw2.dataset.switch2; this.switches[id] = !this.switches[id]; Quest.Sfx.snap(); this.update("switch"); return; }
         const reed = e.target.closest("[data-reed]");
         if (reed) { const id = reed.dataset.reed; this.switches[id] = !this.switches[id]; Quest.Sfx.pop(); this.update("magnet"); return; }
+        const rh = e.target.closest("[data-rheo]");
+        if (rh && e.clientX) { const id = rh.dataset.rheo, p = this.toSvg(e), part = this.byId[id]; this.setLevel(id, (p.x - part.x - 50) / 160); Quest.Sfx.click(); return; }
+        const sun = e.target.closest("[data-sun]");
+        if (sun) { const id = sun.dataset.sun, v = this.level(id); this.setLevel(id, v >= 1 ? 0 : v >= .5 ? 1 : .5); Quest.Sfx.pop(); return; }
+        const crank = e.target.closest("[data-crank]");
+        if (crank) { this.turnCrank(crank.dataset.crank); return; }
+        const coil = e.target.closest("[data-coil]");
+        if (coil) { const id = coil.dataset.coil, n = this.level(id); this.setLevel(id, n >= 40 ? 10 : n >= 20 ? 40 : 20); Quest.Sfx.pop(); return; }
         const bulb = e.target.closest(".screw.tappable");
         if (bulb) { const id = bulb.dataset.bulb; this.loose[id] = !this.loose[id]; Quest.Sfx.pop(); this.update("bulb"); return; }
         const wire = e.target.closest(".wire.removable");
         if (wire) { this.wires.splice(+wire.dataset.i, 1); Quest.Sfx.pop(); this.update("wire-"); }
       };
       svg.addEventListener("click", activate);
-      svg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(e); } });
+      svg.addEventListener("keydown", e => {
+        const rh = e.target.closest("[data-rheo]");
+        if (rh && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); this.setLevel(rh.dataset.rheo, this.level(rh.dataset.rheo) + (e.key === "ArrowRight" ? .1 : -.1)); return; }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(e); }
+      });
       svg.addEventListener("pointermove", e => {
         if (!this.selected) return;
         const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
@@ -207,6 +296,32 @@
         this.band.setAttribute("x1", s.x); this.band.setAttribute("y1", s.y);
         this.band.setAttribute("x2", p.x); this.band.setAttribute("y2", p.y); this.band.setAttribute("visibility", "visible");
       });
+    }
+
+    toSvg(e) { const pt = this.svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(this.svg.getScreenCTM().inverse()); }
+    /* level of a dimmer, solar panel (light), crank (speed) or coil (turns) */
+    level(id) {
+      if (id in this.levels) return this.levels[id];
+      const ty = this.byId[id].type;
+      return ty === "solar" ? 1 : ty === "coil" ? 20 : ty === "crank" ? 0 : .5;
+    }
+    setLevel(id, v, reason = "level") {
+      const ty = this.byId[id].type;
+      this.levels[id] = ty === "coil" ? v : Math.max(0, Math.min(1, v));
+      this.update(reason);
+    }
+    /* each tap gives the crank a push; it slows down by itself */
+    turnCrank(id) {
+      Quest.Sfx.tone(140 + 200 * this.level(id), .08, "triangle", .06);
+      this.levels[id] = Math.min(1, this.level(id) + .3);
+      this.update("crank");
+      if (this._crankTimer) return;
+      this._crankTimer = setInterval(() => {
+        const v = Math.max(0, this.level(id) - .04);
+        this.levels[id] = v;
+        if (!this.svg.isConnected || v === 0) { clearInterval(this._crankTimer); this._crankTimer = null; }
+        this.update("crank");
+      }, 120);
     }
 
     tapTerm(id) {
@@ -264,6 +379,37 @@
           el.querySelector(".magnet").setAttribute("transform", near ? "translate(0 30)" : "translate(0 -10)");
           el.querySelector(".reedL").setAttribute("d", near ? "M58 33 H110" : "M58 33 H104");
           el.querySelector(".reedR").setAttribute("d", near ? "M162 33 H108" : "M162 33 H114");
+        } else if (METER[p.type]) {
+          const m = Object.assign({}, METER[p.type], p.range && { range: p.range }), v = s.meters[p.id] || 0;
+          const ang = Math.max(-64, Math.min(64, -60 + 120 * v / m.range));
+          el.querySelector(".needle").setAttribute("transform", `rotate(${ang})`);
+          el.querySelector(".reading").textContent = `${num(v, m.unit === "A" ? 2 : 1)} ${m.unit}`;
+        } else if (p.type === "rheo") {
+          el.querySelector(".rknob").setAttribute("transform", `translate(${50 + 160 * this.level(p.id)} 0)`);
+          el.querySelector(".rtrack").setAttribute("aria-valuenow", Math.round(this.level(p.id) * 100));
+        } else if (p.type === "motor") {
+          const sp = s.motors[p.id] || 0, fan = el.querySelector(".fan");
+          this.spin[p.id] = sp;
+          fan.style.animation = Math.abs(sp) > LIT ? `${sp > 0 ? "spin" : "spinback"} ${(0.25 / Math.min(1.5, Math.abs(sp))).toFixed(2)}s linear infinite` : "none";
+        } else if (p.type === "bell") {
+          const on = (s.bells[p.id] || 0) > LIT;
+          el.querySelector(".rings").setAttribute("opacity", on ? 1 : 0);
+          el.querySelector(".hammer").classList.toggle("striking", on);
+          if (on && !this.ringing[p.id]) [0, .18, .36].forEach(w => Quest.Sfx.tone(1568, .16, "sine", .08, w));
+          this.ringing[p.id] = on;
+        } else if (p.type === "coil") {
+          const n = this.level(p.id), held = s.clipsHeld[p.id] || 0;
+          const turns = Math.round(n / 4);
+          el.querySelector(".turns").innerHTML = Array.from({ length: turns }, (_, i) => `<ellipse cx="${58 + i * (104 / Math.max(1, turns - 1))}" cy="30" rx="4" ry="16" fill="none" stroke="#d9822b" stroke-width="3"/>`).join("");
+          el.querySelector(".paperclips").innerHTML = Array.from({ length: held }, (_, i) => `<path transform="translate(${66 + (i % 5) * 20} ${44 + Math.floor(i / 5) * 18}) rotate(${(i % 2 ? 1 : -1) * 12})" d="M0 0 v12 a4 4 0 0 0 8 0 v-10 a3 3 0 0 0 -6 0 v8" fill="none" stroke="#9aa3ad" stroke-width="2"/>`).join("");
+        } else if (p.type === "solar") {
+          const v = this.level(p.id);
+          el.querySelector(".rays").setAttribute("opacity", v >= 1 ? 1 : v > 0 ? .35 : 0);
+          el.querySelector(".disc").setAttribute("opacity", v > 0 ? 1 : .3);
+          el.querySelector(".cloud").setAttribute("opacity", v >= 1 ? 0 : v > 0 ? .6 : 1);
+        } else if (p.type === "crank") {
+          this._angle = ((this._angle || 0) + this.level(p.id) * 70) % 360;
+          el.querySelector(".wheel").setAttribute("transform", `rotate(${this._angle})`);
         } else if (p.type === "clips") {
           const o = this.objects[p.id];
           el.querySelector(".obj").textContent = o ? o.icon : "";
@@ -288,6 +434,8 @@
       this.switches = Object.assign({}, cfg.switches);
       this.loose = Object.assign({}, cfg.loose);
       this.objects = Object.assign({}, cfg.objects);
+      this.levels = {}; this.parts.forEach(p => { if (p.level != null) this.levels[p.id] = p.level; });
+      Object.assign(this.levels, cfg.levels);
       this.selected = null; this.wasShort = false;
       this.update("load");
     }
@@ -312,36 +460,52 @@
     solve(ov = {}) {
       const sw = Object.assign({}, this.switches, ov.switches);
       const loose = Object.assign({}, this.loose, ov.loose);
+      const lv = id => (ov.levels && id in ov.levels ? ov.levels[id] : this.level(id));
       const { f, u } = this.nets(sw);
-      const fixed = []; let bat = null;
+      const fixed = []; let src = null;
       this.parts.forEach(p => {
-        const a = `${p.id}.a`, b = `${p.id}.b`;
-        if (p.type === "battery") bat = p;
-        if (p.type === "bulb" && !loose[p.id]) fixed.push({ id: p.id, a, b, r: 1, kind: "bulb" });
-        if (p.type === "buzzer") fixed.push({ id: p.id, a, b, r: 1, kind: "buzzer" });
-        if (p.type === "clips") {
+        const a = `${p.id}.a`, b = `${p.id}.b`, ty = p.type;
+        if (SOURCES[ty] && !src) src = p;
+        if (ty === "bulb" && !loose[p.id]) fixed.push({ id: p.id, a, b, r: 1, kind: "bulb" });
+        if (ty === "buzzer" || ty === "motor" || ty === "bell" || ty === "coil") fixed.push({ id: p.id, a, b, r: p.r || 1, kind: ty });
+        if (ty === "res") fixed.push({ id: p.id, a, b, r: p.r || 1, kind: "res" });
+        if (ty === "rheo") fixed.push({ id: p.id, a, b, r: 0.05 + 3.95 * lv(p.id), kind: "res" });
+        if (ty === "ameter") fixed.push({ id: p.id, a, b, r: 0.002, kind: "ameter" });
+        if (ty === "clips") {
           const o = this.objects[p.id];
           if (o && o.r === 0) u(a, b);
           else if (o && isFinite(o.r)) fixed.push({ id: p.id, a, b, r: o.r, kind: "clips" });
         }
       });
-      const res = { short: false, bulbs: {}, clips: {}, leds: {}, reversed: {}, buzzers: {}, maxB: 0, power: 0, activeNets: new Set(), find: f };
+      const res = { short: false, bulbs: {}, clips: {}, leds: {}, reversed: {}, buzzers: {}, meters: {}, motors: {}, bells: {}, coils: {}, clipsHeld: {},
+                    maxB: 0, power: 0, activeNets: new Set(), find: f };
       this.parts.forEach(p => {
-        if (p.type === "bulb") res.bulbs[p.id] = 0; if (p.type === "clips") res.clips[p.id] = 0;
-        if (p.type === "led") res.leds[p.id] = 0; if (p.type === "buzzer") res.buzzers[p.id] = 0;
+        const ty = p.type;
+        if (ty === "bulb") res.bulbs[p.id] = 0; if (ty === "clips") res.clips[p.id] = 0;
+        if (ty === "led") res.leds[p.id] = 0; if (ty === "buzzer") res.buzzers[p.id] = 0;
+        if (METER[ty]) res.meters[p.id] = 0; if (ty === "motor") res.motors[p.id] = 0;
+        if (ty === "bell") res.bells[p.id] = 0; if (ty === "coil") { res.coils[p.id] = 0; res.clipsHeld[p.id] = 0; }
       });
-      const P = f(`${bat.id}.p`), N = f(`${bat.id}.n`);
-      if (P === N) { res.short = true; return res; }
+      if (!src) return res;
+      // the source: a battery (1.5 V per cell), a solar panel (light) or a crank (speed); solar and crank are weak (internal resistance)
+      const VS = this.nominal || (src.type === "battery" ? 1.5 * (src.cells || 1) : src.volts || 3);
+      const E = src.type === "battery" ? (this.nominal ? 1.5 * (src.cells || 1) / this.nominal : 1) : lv(src.id) * (src.max || 1);
+      const rint = src.type === "battery" ? 0 : src.type === "solar" ? 1.2 : 0.4;
+      const P = f(`${src.id}.p`), N = f(`${src.id}.n`);
+      if (P === N) { if (!rint) res.short = true; return res; }
 
-      const nets = [...new Set(this.termIds().map(f))].filter(n => n !== P && n !== N);
+      const SRC = "@src";
+      const nets = [...new Set(this.termIds().map(f))].filter(n => n !== N && (rint || n !== P));
       const idx = new Map(nets.map((n, i) => [n, i]));
       const m = nets.length;
-      const known = n => (n === P ? 1 : n === N ? 0 : null);
+      const known = n => (n === SRC ? E : n === N ? 0 : !rint && n === P ? E : null);
+      const net = x => (x === SRC ? SRC : f(x));
+      if (rint) fixed.push({ id: "@int", a: SRC, b: `${src.id}.p`, r: rint, kind: "int" });
       const nodal = list => {
         const A = Array.from({ length: m }, (_, i) => { const r = new Array(m).fill(0); r[i] = 1e-9; return r; });
         const z = new Array(m).fill(0);
         list.forEach(r => {
-          const na = f(r.a), nb = f(r.b), g = 1 / r.r;
+          const na = net(r.a), nb = net(r.b), g = 1 / r.r;
           [[na, nb], [nb, na]].forEach(([x, y]) => {
             if (known(x) !== null) return;
             const i = idx.get(x); A[i][i] += g;
@@ -358,23 +522,38 @@
       let volt = null;
       for (let k = 0; k < 8; k++) {
         volt = nodal(fixed.concat(leds));
-        const back = leds.filter(r => volt(f(r.a)) - volt(f(r.b)) < LED_MIN);
+        const back = leds.filter(r => volt(net(r.a)) - volt(net(r.b)) < LED_MIN);
         if (!back.length) break;
-        back.forEach(r => { if (volt(f(r.a)) - volt(f(r.b)) < -1e-6) res.reversed[r.id] = true; });
+        back.forEach(r => { if (volt(net(r.a)) - volt(net(r.b)) < -1e-6) res.reversed[r.id] = true; });
         leds = leds.filter(r => !back.includes(r));
       }
+      let over = false;
       fixed.concat(leds).forEach(r => {
-        const d = volt(f(r.a)) - volt(f(r.b)), I = d / r.r, pw = d * d / r.r;
+        const d = volt(net(r.a)) - volt(net(r.b)), I = d / r.r, pw = d * d / r.r;
+        if (Math.abs(I) > 20) over = true; // an ammeter (almost no resistance) straight across the battery
         if (r.kind === "bulb") res.bulbs[r.id] = pw;
         else if (r.kind === "led") res.leds[r.id] = pw;
         else if (r.kind === "buzzer") res.buzzers[r.id] = pw;
-        else res.clips[r.id] = Math.abs(I);
-        if (Math.abs(I) > 0.01) { res.activeNets.add(f(r.a)); res.activeNets.add(f(r.b)); }
+        else if (r.kind === "motor") res.motors[r.id] = I;
+        else if (r.kind === "bell") res.bells[r.id] = pw;
+        else if (r.kind === "coil") {
+          const strength = Math.abs(I) * this.level(r.id) / 20;
+          res.coils[r.id] = strength; res.clipsHeld[r.id] = Math.min(10, Math.floor(strength * 4 + 1e-9));
+        }
+        else if (r.kind === "ameter") res.meters[r.id] = Math.abs(I) * AMPS;
+        else if (r.kind === "clips") res.clips[r.id] = Math.abs(I);
+        if (Math.abs(I) > 0.01 && r.kind !== "int") { res.activeNets.add(net(r.a)); res.activeNets.add(net(r.b)); }
       });
+      if (over) { // a short: nothing works and nothing reads
+        ["bulbs", "leds", "buzzers", "meters", "motors", "bells", "coils", "clipsHeld", "clips"].forEach(g => Object.keys(res[g]).forEach(k => { res[g][k] = 0; }));
+        return Object.assign(res, { short: true, activeNets: new Set(), maxB: 0, power: 0 });
+      }
+      this.parts.forEach(p => { if (p.type === "vmeter") res.meters[p.id] = (volt(f(`${p.id}.a`)) - volt(f(`${p.id}.b`))) * VS; });
       // an LED that is the right way round but still dark isn't "reversed"
       Object.keys(res.reversed).forEach(id => { if (res.leds[id] > LIT) delete res.reversed[id]; });
       res.maxB = Math.max(0, ...Object.values(res.bulbs));
-      res.power = Math.max(res.maxB, ...Object.values(res.leds), ...Object.values(res.buzzers));
+      res.power = Math.max(res.maxB, ...Object.values(res.leds), ...Object.values(res.buzzers), ...Object.values(res.bells),
+        ...Object.values(res.motors).map(Math.abs));
       return res;
     }
   }

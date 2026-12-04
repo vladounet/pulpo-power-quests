@@ -160,7 +160,7 @@ Left out on purpose: Joule's law heating (hot wire, not a good fit for this age)
 
 ## 6. Status & structure
 
-**Built (EN / FR / DE, native translations, voice-over):** the Voltopia map, Zone 1 (Missions 0–4 and the boss "The Lighthouse") and Zone 2 (Missions 5–9 and the boss "Voltopia Traffic Light").
+**Built (EN / FR / DE, native translations, voice-over):** the whole course: the Voltopia map and all 4 zones, Missions 0–19, the three zone bosses and the final boss "Re-light Voltopia" (with a printable inventor's certificate).
 
 Kit notes for Zone 2:
 - **Mission 6:** the kit has only **one** two-way switch, so the real build makes the second one by hand (a wire end touching one of two paper clips). On screen, both are real two-way switches.

@@ -6,11 +6,12 @@ Quest.i18n.add("fr", {
   btn: { realKit: "Place au vrai kit ▸", backMap: "🗺️ Retour à Voltopia", skipKit: "Pas de kit sous la main ? Passer" },
   label: { build: "Avec le vrai kit" },
 
-  part: { battery: "PILE", switch: "INTERRUPTEUR", bulb: "AMPOULE", clips: "PINCES TEST", switch2: "VA-ET-VIENT", led: "LED", buzzer: "BUZZER", reed: "INTERRUPTEUR MAGNÉTIQUE" },
+  part: { battery: "PILE", switch: "INTERRUPTEUR", bulb: "AMPOULE", clips: "PINCES TEST", switch2: "VA-ET-VIENT", led: "LED", buzzer: "BUZZER", reed: "INTERRUPTEUR MAGNÉTIQUE",
+          vmeter: "VOLTMÈTRE", ameter: "AMPÈREMÈTRE", rheo: "VARIATEUR", res: "RÉSISTANCE", motor: "MOTEUR", bell: "SONNETTE", coil: "BOBINE", solar: "PANNEAU SOLAIRE", crank: "GÉNÉRATEUR" },
 
   sim: {
     aria: "Plaque de montage : touche une borne, puis une autre, pour les relier par un fil",
-    knobAria: "Borne", switchAria: "Levier de l'interrupteur : touche pour le basculer", switch2Aria: "Interrupteur va-et-vient : touche pour basculer le levier en haut ou en bas", magnetAria: "Aimant : touche pour l'approcher ou l'éloigner", bulbAria: "Ampoule : touche pour la visser ou la dévisser",
+    knobAria: "Borne", switchAria: "Levier de l'interrupteur : touche pour le basculer", switch2Aria: "Interrupteur va-et-vient : touche pour basculer le levier en haut ou en bas", magnetAria: "Aimant : touche pour l'approcher ou l'éloigner", rheoAria: "Variateur : touche le long du rail pour le faire glisser", coilAria: "Bobine : touche pour changer le nombre de tours", sunAria: "Soleil : touche pour changer la lumière qui arrive sur le panneau", crankAria: "Manivelle du générateur : touche encore et encore pour la faire tourner", bulbAria: "Ampoule : touche pour la visser ou la dévisser",
     help: "🖐️ Touche une borne, puis une autre : hop, un fil les relie ! Touche un fil pour l'enlever.",
     helpSwitch: "Touche le levier de l'interrupteur pour le basculer.",
     helpBulb: "Touche une ampoule pour la dévisser.",
